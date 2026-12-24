@@ -6,6 +6,20 @@ account.
 
 Needs **Jellyfin 12**. It does not work on 10.11 or older.
 
+## Screenshots
+
+| Choose what to spin | Spin |
+| --- | --- |
+| ![The wheel with 248 titles, a Spin button, and buttons for movies, TV shows or everything](docs/images/wheel.png) | ![The wheel while it is spinning, with the title that is passing the pointer](docs/images/spinning.png) |
+| **It lands on a movie** | **Or on a TV show, where you can continue or start over** |
+| ![The winning movie with its poster, description and a link to it](docs/images/movie.png) | ![The winning TV show with links to continue with season 2, episode 3 or to start from the first episode](docs/images/tv-show.png) |
+
+| On a phone | Parental controls, for administrators |
+| --- | --- |
+| <img src="docs/images/phone.png" alt="The wheel and the winning TV show on a phone" width="260"> | <img src="docs/images/parental-controls.png" alt="The settings page in the Dashboard, with genres and ratings unticked for the account Kids" width="560"> |
+
+The movies, TV shows and accounts in the pictures are made up.
+
 ## Install
 
 Only the person who runs the server does this. Everyone else just gets a new link.
