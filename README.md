@@ -6,6 +6,19 @@ account.
 
 Needs **Jellyfin 12**. It does not work on 10.11 or older.
 
+## What makes it different
+
+Other plugins pick something at random too. As of December 2026, none of the ones we found does these:
+
+- **The wheel spins on your TV.** Press Play on its tile with your remote. The wheel spins on the TV and
+  lands on a movie, and then that movie plays. You need no phone or computer, and the app doesn't have to
+  support being controlled by Jellyfin.
+- **It has its own parental controls.** Administrators take genres and ratings off the wheel, for
+  everyone or for one account. They work on top of the ones in Jellyfin, which the wheel follows as well.
+- **It asks where to start a TV show.** If you have already started it, you can continue with the next
+  episode or go back to the first one, right from the result.
+- **It is a real wheel,** with a slice for every movie and TV show you can watch.
+
 ## Screenshots
 
 | Choose what to spin | Spin |
