@@ -13,8 +13,9 @@ Only the person who runs the server does this. Everyone else just gets a new lin
 1. In Jellyfin, open **Dashboard > Plugins > Manage Repositories** and add this address:
    `https://github.com/n3rdly/jellyfin-plugin-captains-wheel/releases/latest/download/manifest.json`
 2. Install Captain's Wheel from the list of plugins, and restart Jellyfin.
-3. Reload Jellyfin in the browser. Within a few minutes everyone has a **Captain's Wheel** tile
-   on their home screen, after their libraries. (The first spins take a moment to make.)
+3. Reload Jellyfin in the browser, and restart the phone apps. Until then the wheel has a plain icon
+   there and plays as a video. Within a few minutes everyone has a **Captain's Wheel** tile on their home
+   screen, after their libraries. (The first spins take a moment to make.)
 
 Jellyfin installs updates by itself, and uses them after its next restart.
 
