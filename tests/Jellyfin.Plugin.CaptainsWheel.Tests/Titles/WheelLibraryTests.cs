@@ -20,7 +20,7 @@ public sealed class WheelLibraryTests : IDisposable
     public WheelLibraryTests()
     {
         _controlStore = new ControlStore(_folder.ApplicationPaths);
-        _wheelLibrary = new WheelLibrary(_libraryManager.Object, _controlStore);
+        _wheelLibrary = new WheelLibrary(_libraryManager.Object, Mock.Of<IUserDataManager>(), _controlStore);
         SetMovies(
             TestTitles.LibraryItem(1, "PG", "Comedy"),
             TestTitles.LibraryItem(2, "PG", "Horror"),
@@ -38,7 +38,7 @@ public sealed class WheelLibraryTests : IDisposable
         _controlStore.SetRestrictions(_user.Id, new Restrictions([], ["R"]));
 
         Assert.Equal(["Movie 1"], _wheelLibrary.GetWheel(_user).Select(title => title.Name));
-        Assert.Equal(["Movie 1"], _wheelLibrary.GetCaptainsWheel(_user).Select(title => title.Name));
+        Assert.Equal(["Movie 1"], _wheelLibrary.GetMovieWheel(_user).Select(title => title.Name));
         Assert.Equal(3, _wheelLibrary.GetTitles(_user).Count);
     }
 
@@ -53,9 +53,9 @@ public sealed class WheelLibraryTests : IDisposable
 
     // TV apps play a video of the wheel followed by the winner, which only works for a movie.
     [Fact]
-    public void GetCaptainsWheel_OnlyQueriesMovies()
+    public void GetMovieWheel_OnlyQueriesMovies()
     {
-        _wheelLibrary.GetCaptainsWheel(_user);
+        _wheelLibrary.GetMovieWheel(_user);
 
         _libraryManager.Verify(manager => manager.GetItemList(It.Is<InternalItemsQuery>(query => query.IncludeItemTypes.SequenceEqual(new[] { BaseItemKind.Movie }))), Times.Once);
     }

@@ -201,7 +201,7 @@ public sealed class SpinStore : IDisposable
             userId,
             id => new Lazy<SpinShelf>(() => SpinShelf.Load(Path.Combine(_rootFolder, id.ToString("N")), _logger))).Value;
 
-    private SpinPolicy GetPolicy(User user) => new(_controlStore.GetFingerprint(user.Id), _wheelLibrary.GetCaptainsWheel(user));
+    private SpinPolicy GetPolicy(User user) => new(_controlStore.GetFingerprint(user.Id), _wheelLibrary.GetMovieWheel(user));
 
     // Returns whether there is a spin that may be shown.
     private async Task<bool> EnsureShownAsync(User user, SpinShelf shelf, bool isOpening)

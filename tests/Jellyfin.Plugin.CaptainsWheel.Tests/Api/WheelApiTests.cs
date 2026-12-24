@@ -3,6 +3,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using Jellyfin.Database.Implementations.Entities;
 using Xunit;
+using Times = Moq.Times;
 
 namespace Jellyfin.Plugin.CaptainsWheel.Tests.Api;
 
@@ -79,6 +80,7 @@ public sealed class WheelApiTests : IAsyncLifetime
             }
         }
 
+        Assert.Contains("/CaptainsWheel/filterform.js", visited);
         Assert.Contains("/CaptainsWheel/wheel.js", visited);
         Assert.Contains("/CaptainsWheel/font.woff2", visited);
         Assert.Contains("/CaptainsWheel/icon.svg", visited);
@@ -122,6 +124,37 @@ public sealed class WheelApiTests : IAsyncLifetime
             title.GetProperty("isWatched").GetBoolean()));
 
         Assert.Equal([("Movie 1", "Movie", true), ("Movie 3", "Movie", false), ("Show 4", "Series", false)], titles);
+    }
+
+    // The page filters by these. A library without anything on the wheel must not be mentioned at all.
+    [Fact]
+    public async Task Titles_ContainTheirGenresAndLibraries()
+    {
+        _server.Jellyfin.AddLibrary("Movies", [1], [2, 3]);
+        _server.Jellyfin.AddLibrary("Favorites", [3]);
+        _server.Jellyfin.AddLibrary("Scary", [2]);
+        _server.Jellyfin.AddLibrary("Empty");
+        await SaveAsync(OfChild, ["Horror"], []);
+
+        var response = await GetJsonAsync("/CaptainsWheel/Titles", Child);
+
+        var titles = response.EnumerateArray().Select(title => string.Join(' ', ((string[])["genres", "libraries"])
+            .SelectMany(name => title.GetProperty(name).EnumerateArray())
+            .Select(name => name.GetString())));
+        Assert.Equal(["Comedy Movies", "Drama Movies Favorites"], titles);
+        _server.Jellyfin.RootFolder.Verify(folder => folder.GetChildren(Child, true, null), Times.Once); // only the ones the account can open
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(700)]
+    public async Task Title_OfAMovie_HasThePositionToResumeFrom(long position)
+    {
+        _server.Jellyfin.SetPosition(_server.Jellyfin.LibraryManager.Object.GetItemById(TestTitles.Id(1))!, position);
+
+        var movie = await GetJsonAsync($"/CaptainsWheel/Titles/{TestTitles.Id(1)}", Child);
+
+        Assert.Equal(position, movie.GetProperty("positionTicks").GetInt64());
     }
 
     [Fact]

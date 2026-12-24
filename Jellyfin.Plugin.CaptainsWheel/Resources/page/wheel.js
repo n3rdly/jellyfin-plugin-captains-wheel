@@ -19,12 +19,24 @@ const POINTER_EDGE = '#2b0b14';
 
 // Sizes in pixels
 const RIM_WIDTH = 12;
+const HUB_RATIO = 0.14; // of the wheel's radius
 const PEG_RADIUS = 2.75;
 const MIN_PEG_DISTANCE = 9; // closer pegs would blur into the rim
 const TITLE_MARGIN = 20; // between a title and the rim
+const HUB_MARGIN = 14; // between a title and the hub
+const MIN_FONT_SIZE = 12;
+const MAX_FONT_SIZE = 30;
 const POINTER_LENGTH = 50;
 const POINTER_HALF_HEIGHT = 15;
 const POINTER_ROOM = 44; // between the wheel and the right edge of the canvas
+
+// Relative to the font size
+const LETTER_WIDTH = 0.45; // on average
+const LINE_HEIGHT = 0.85;
+
+// Slices get narrower towards the hub, so titles have to end before that. On a small wheel, smaller
+// letters leave room for more of them. The size is chosen so that titles of this length just fit.
+const IDEAL_TITLE_LENGTH = 22;
 
 // A passing peg pushes the pointer aside for this part of a slice, by up to about 15 degrees.
 const FLICK_LENGTH = 0.3;
@@ -150,10 +162,18 @@ export class Wheel {
         const maxRadius = 1.4 * Math.max(box.width, box.height);
         this.#radius = Math.max(wholeWheelRadius, Math.min((count * readableHeight) / FULL_TURN, maxRadius));
         this.#sliceAngle = Math.max(FULL_TURN / count, readableHeight / this.#radius);
-        this.#fontSize = Math.max(12, Math.min(this.#sliceAngle * this.#radius * 0.7, 30, this.#radius / 8));
+        this.#fontSize = this.#getFontSize();
         this.#centerX = box.width - POINTER_ROOM - this.#radius;
         this.#centerY = box.height / 2;
         this.draw();
+    }
+
+    #getFontSize() {
+        const idealWidth = IDEAL_TITLE_LENGTH * LETTER_WIDTH;
+        const largestUpToHub = (this.#radius * (1 - HUB_RATIO) - TITLE_MARGIN - HUB_MARGIN) / idealWidth;
+        const largestInSlice = (this.#radius - TITLE_MARGIN) / (idealWidth + LINE_HEIGHT / this.#sliceAngle);
+        const largestAtRim = this.#sliceAngle * this.#radius * 0.7;
+        return Math.max(MIN_FONT_SIZE, Math.min(largestUpToHub, largestInSlice, largestAtRim, MAX_FONT_SIZE));
     }
 
     draw() {
@@ -169,7 +189,7 @@ export class Wheel {
     #getVisibleSlices() {
         const count = this.#titles.length;
         const isWhole = this.#sliceAngle * count <= FULL_TURN + 1e-6; // tolerates rounding errors
-        if (isWhole) return { isWhole, first: 0, last: count - 1, innerRadius: this.#radius * 0.14 };
+        if (isWhole) return { isWhole, first: 0, last: count - 1, innerRadius: this.#radius * HUB_RATIO };
 
         const reach = Math.asin(Math.min(1, (this.#height / 2 + 40) / this.#radius)) / this.#sliceAngle + 1;
         return {
@@ -183,7 +203,9 @@ export class Wheel {
     #drawSlices({ first, last, innerRadius }) {
         const context = this.#context;
         const half = this.#sliceAngle / 2;
-        const maxTitleWidth = Math.min(this.#radius - innerRadius, this.#width - POINTER_ROOM) - 34;
+        const narrowestRadius = (this.#fontSize * LINE_HEIGHT) / this.#sliceAngle; // where a line still fits
+        const titleEnd = Math.max(innerRadius + HUB_MARGIN, narrowestRadius);
+        const maxTitleWidth = Math.min(this.#radius - titleEnd, this.#width - POINTER_ROOM - HUB_MARGIN) - TITLE_MARGIN;
         context.font = `700 ${this.#fontSize}px ${FONT}`;
         context.textAlign = 'right';
         context.textBaseline = 'middle';

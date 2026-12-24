@@ -1,8 +1,10 @@
 import { filterTitles, parseFilter } from './filter.js';
+import { FilterForm } from './filterform.js';
+import { getPlayOptions, requestPlayback } from './play.js';
 import { randomBelow, shuffle } from './random.js';
 import { hasOwnSignIn, sendRequest, signIn, signOut } from './session.js';
 import { readStorage, writeStorage } from './storage.js';
-import { describeCount, describeFacts, getLinks } from './text.js';
+import { describeCount, describeFacts, getLinks, getPageLinks } from './text.js';
 import { Wheel } from './wheel.js';
 
 const PAGE_TITLE = "Captain's Wheel";
@@ -14,13 +16,17 @@ const MAX_PICK_ATTEMPTS = 5;
 // The result is shown without its poster if that takes longer than this to load.
 const MAX_POSTER_DELAY = 1200;
 
+// Starting to play closes the wheel. If that has not happened after this time, home.js is still the one
+// from before an update of the plugin.
+const MAX_PLAY_DELAY = 1500;
+
 const prefersReducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 // home.js shows this page in a frame on top of Jellyfin's web client.
 const jellyfinWindow = window.parent === window ? null : window.parent;
 
 const wheel = new Wheel(byId('wheel'));
-let filter = parseFilter(readStorage(FILTER_KEY));
+const filterForm = new FilterForm(byId('filter'), parseFilter(readStorage(FILTER_KEY)), changeFilter);
 let allTitles = []; // everything the account may see, in random order
 let titles = []; // the ones on the wheel
 let loadedJson = null; // compared with the next response, to keep the wheel as it is if nothing changed
@@ -118,9 +124,12 @@ async function refreshTitles() {
 
 /** Puts the titles that match the filter on the wheel. */
 function updateWheel() {
+    const { filter } = filterForm;
     titles = filterTitles(allTitles, filter);
+    const isNarrowed = titles.length < filterTitles(allTitles, { ...filter, genres: [], libraries: [] }).length;
+    filterForm.showOptions(allTitles);
     byId('title').textContent = PAGE_TITLE;
-    byId('subtitle').textContent = describeCount(titles.length, filter);
+    byId('subtitle').textContent = describeCount(titles.length, filter, isNarrowed);
     byId('spin').disabled = isSpinning || !titles.length;
     wheel.setTitles(titles);
 }
@@ -135,18 +144,7 @@ async function refreshIfIdle() {
     }
 }
 
-// Choosing what is on the wheel
-
-function showFilter() {
-    byId('kinds').querySelector(`input[value="${filter.kind}"]`).checked = true;
-    byId('unwatched').checked = filter.isUnwatchedOnly;
-}
-
-function changeFilter() {
-    filter = {
-        kind: byId('kinds').querySelector('input:checked').value,
-        isUnwatchedOnly: byId('unwatched').checked
-    };
+function changeFilter(filter) {
     writeStorage(FILTER_KEY, JSON.stringify(filter));
     hideResult();
     updateWheel();
@@ -165,6 +163,7 @@ async function spin() {
         const winner = await pickWinner();
         if (winner) {
             hideResult();
+            filterForm.collapse();
             const offset = (randomBelow(61) - 30) / 100; // stopping dead center every time looks fake
             const duration = prefersReducedMotion.matches ? 0 : SPIN_DURATION;
             await wheel.spinTo(winner.index, offset, duration, showPassingTitle);
@@ -225,8 +224,7 @@ async function showResult(title) {
     byId('result-overview').textContent = title.overview || '';
     await loadPoster(title);
 
-    byId('links').textContent = '';
-    byId('links').append(...getLinks(title).map(createLink));
+    byId('links').replaceChildren(...createActions(title));
     byId('links').hidden = false;
     byId('ticker').hidden = true;
     byId('result').hidden = false;
@@ -234,12 +232,40 @@ async function showResult(title) {
     byId('result-title').focus({ preventScroll: true }); // makes screen readers announce the winner
 }
 
+/** Creates what people can do with the winner. Without the web client, nothing can be played here. */
+function createActions(title) {
+    if (!jellyfinWindow) return getLinks(title).map(createLink);
+
+    const buttons = getPlayOptions(title).map(createPlayButton);
+    buttons.slice(1).forEach(button => button.classList.add('plain'));
+    return [...buttons, ...getPageLinks(title).map(createLink)];
+}
+
+function createPlayButton(option) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'play';
+    button.textContent = option.label;
+    button.addEventListener('click', () => {
+        requestPlayback(jellyfinWindow, option);
+        setTimeout(() => {
+            console.warn('[CaptainsWheel] Jellyfin has to be reloaded before the wheel can play something');
+            goToItem(option.id);
+        }, MAX_PLAY_DELAY);
+    });
+    return button;
+}
+
 /** Creates a link to an item in Jellyfin. */
 function createLink({ id, label }) {
     const link = document.createElement('a');
     link.href = 'web/#/details?id=' + id;
     link.textContent = label;
-    link.addEventListener('click', event => goToItem(event, id));
+    link.addEventListener('click', event => {
+        if (!jellyfinWindow) return;
+        event.preventDefault();
+        goToItem(id);
+    });
     return link;
 }
 
@@ -312,9 +338,7 @@ function goBack(event) {
     }
 }
 
-function goToItem(event, id) {
-    if (!jellyfinWindow) return;
-    event.preventDefault();
+function goToItem(id) {
     jellyfinWindow.location.hash = '#/details?id=' + id;
 }
 
@@ -332,12 +356,10 @@ byId('signout').addEventListener('click', async () => {
     showSignIn();
 });
 byId('back-link').addEventListener('click', goBack);
-byId('filter').addEventListener('change', changeFilter);
 window.addEventListener('keydown', onKeyDown);
 document.addEventListener('visibilitychange', () => {
     if (!document.hidden) {
         refreshIfIdle();
     }
 });
-showFilter();
 load();

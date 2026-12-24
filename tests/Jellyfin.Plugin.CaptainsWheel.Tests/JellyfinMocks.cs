@@ -33,6 +33,8 @@ internal sealed class JellyfinMocks : IDisposable
     private readonly Dictionary<Guid, BaseItem> _items = [];
     private readonly List<BaseItem> _titles = [];
     private readonly HashSet<Guid> _watchedIds = [];
+    private readonly List<CollectionFolder> _libraries = [];
+    private readonly Dictionary<Guid, Guid[]> _folders = [];
 
     public JellyfinMocks()
     {
@@ -48,6 +50,10 @@ internal sealed class JellyfinMocks : IDisposable
             .Returns((InternalItemsQuery query) => [.. _titles.Where(item => IsMatch(query, item))]);
         LibraryManager.Setup(manager => manager.GetItemIds(It.Is<InternalItemsQuery>(query => query.IsPlayed == true)))
             .Returns(() => [.. _watchedIds]);
+        LibraryManager.Setup(manager => manager.GetItemIds(It.Is<InternalItemsQuery>(query => query.TopParentIds.Length > 0)))
+            .Returns((InternalItemsQuery query) => [.. query.TopParentIds.SelectMany(folder => _folders[folder])]);
+        RootFolder.Setup(folder => folder.GetChildren(It.IsAny<User>(), true, It.IsAny<InternalItemsQuery>())).Returns(() => [.. _libraries]);
+        LibraryManager.Setup(manager => manager.GetUserRootFolder()).Returns(RootFolder.Object);
         LibraryManager.Setup(manager => manager.GetItemById(It.IsAny<Guid>())).Returns((Guid id) => _items.GetValueOrDefault(id));
         LibraryManager.Setup(manager => manager.CreateItem(It.IsAny<BaseItem>(), It.IsAny<BaseItem>()))
             .Callback((BaseItem item, BaseItem _) => _items[item.Id] = item);
@@ -81,6 +87,8 @@ internal sealed class JellyfinMocks : IDisposable
 
     public Mock<ILibraryManager> LibraryManager { get; } = new();
 
+    public Mock<Folder> RootFolder { get; } = new();
+
     public Mock<ISessionManager> SessionManager { get; } = new();
 
     public Mock<IMediaEncoder> MediaEncoder { get; } = new();
@@ -112,6 +120,27 @@ internal sealed class JellyfinMocks : IDisposable
             AddTitle(episode);
         }
     }
+
+    /// <summary>
+    /// Adds a library that every account can see.
+    /// </summary>
+    /// <param name="name">The name.</param>
+    /// <param name="folders">The titles in each of its folders.</param>
+    public void AddLibrary(string name, params int[][] folders)
+    {
+        var library = new CollectionFolder { Id = Guid.NewGuid(), Name = name };
+        foreach (var titles in folders)
+        {
+            var folderId = Guid.NewGuid();
+            _folders[folderId] = [.. titles.Select(TestTitles.Id)];
+            library.PhysicalFolderIds = [.. library.PhysicalFolderIds, folderId];
+        }
+
+        _libraries.Add(library);
+    }
+
+    public void SetPosition(BaseItem item, long ticks)
+        => UserDataManager.Setup(manager => manager.GetUserData(It.IsAny<User>(), item)).Returns(new UserItemData { Key = "key", PlaybackPositionTicks = ticks });
 
     public void MarkAsWatched(int number) => _watchedIds.Add(TestTitles.Id(number));
 

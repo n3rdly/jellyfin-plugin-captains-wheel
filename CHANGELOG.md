@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.7.0
+
+- Play the winner right from the wheel. A movie or episode you have not finished resumes where you
+  stopped, or starts over if you prefer. Links next to the buttons still lead to the page of the movie or
+  episode. TV apps play their spins as before.
+- Choose genres and libraries, for example only comedies and family movies. This is a choice of each
+  person, remembered on the device. It cannot bring back what the parental controls take off.
+- Names no longer cover each other near the middle of the wheel.
+- After the update, reload Jellyfin in the browser and restart the phone apps. Until then, Play opens the
+  page of the movie or episode instead.
+
 ## 1.6.0
 
 - Movie Wheel is now called Captain's Wheel. If you had the old one, delete its `Movie Wheel_...` folder

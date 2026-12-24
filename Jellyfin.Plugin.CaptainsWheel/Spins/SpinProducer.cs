@@ -173,7 +173,7 @@ public sealed class SpinProducer : IDisposable
     {
         // Read here and not when the job was queued, because it may have waited for a while.
         var fingerprint = _controlStore.GetFingerprint(user.Id);
-        var wheel = _wheelLibrary.GetCaptainsWheel(user);
+        var wheel = _wheelLibrary.GetMovieWheel(user);
         var acceptable = wheel.Count > 1 ? wheel.Where(movie => Guid.Parse(movie.Id) != excludedMovieId) : wheel;
         if (wheel.Count == 0 || new SpinPolicy(fingerprint, acceptable).Allows(shelf.State.Next))
         {

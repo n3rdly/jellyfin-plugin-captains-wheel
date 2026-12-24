@@ -14,6 +14,8 @@
     // the id of a wheel keeps this working if Jellyfin changes that.
     const WHEEL_HASH = new RegExp(`^#/[^?]*\\?(.*&)?(id|topParentId|parentId)=${ID_PREFIX}[0-9a-f]{16}(&|$)`, 'i');
 
+    const PLAY_MESSAGE = 'captains-wheel-play'; // must match play.js
+
     const root = document.documentElement;
     function isTvLayout() {
         return root.classList.contains('layout-tv');
@@ -71,6 +73,35 @@
     }
 
     /**
+     * Opens the page of a movie or episode and plays it. The web client's player is not accessible, but
+     * the play buttons on its tiles are: any button with these attributes works in a container for tiles.
+     * If playing fails, the page of the item is still there to try again.
+     */
+    function play({ id, kind, positionTicks }) {
+        window.location.hash = '#/details?id=' + id; // closes the wheel as well
+
+        document.body.insertAdjacentHTML('beforeend', `
+            <div is="emby-itemscontainer" hidden><button type="button" class="itemAction" data-action="play"></button></div>`);
+        const container = document.body.lastElementChild;
+        const button = container.firstElementChild;
+        Object.assign(button.dataset, {
+            id,
+            serverid: window.ApiClient.serverId(),
+            type: kind,
+            mediatype: 'Video',
+            positionticks: positionTicks
+        });
+        // Browsers without support for customized elements only set up the container after this function.
+        setTimeout(() => {
+            if (!container.classList.contains('itemsContainer')) {
+                console.warn('[CaptainsWheel] this version of Jellyfin does not let the wheel play something');
+            }
+            button.click();
+            container.remove();
+        });
+    }
+
+    /**
      * Opens the wheel for clicks anywhere on its tile except the menu. Jellyfin shows a play button on
      * the tile, which would otherwise play the video for TV apps.
      */
@@ -83,6 +114,13 @@
     }
 
     window.addEventListener('click', onClick, true); // capturing, to run before Jellyfin's handlers
+
+    // Only the wheel's own page may start playback.
+    window.addEventListener('message', ({ source, origin, data }) => {
+        if (frame && source === frame.contentWindow && origin === window.location.origin && data?.type === PLAY_MESSAGE) {
+            play(data);
+        }
+    });
 
     // Jellyfin's router uses the history API, which does not send events.
     for (const name of ['pushState', 'replaceState']) {

@@ -228,7 +228,7 @@ public sealed class TileService : IDisposable
     {
         lock (_fallbackLock)
         {
-            var movieIds = _wheelLibrary.GetCaptainsWheel(user).Select(movie => Guid.Parse(movie.Id)).ToList();
+            var movieIds = _wheelLibrary.GetMovieWheel(user).Select(movie => Guid.Parse(movie.Id)).ToList();
             var currentId = playlist.LinkedChildren is [{ ItemId: { } onlyId }] ? onlyId : Guid.Empty;
             var now = DateTime.UtcNow;
             var wantsNewPick = isOpening && now - _lastFallbackPicks.GetValueOrDefault(user.Id) > _repeatedRequestWindow;

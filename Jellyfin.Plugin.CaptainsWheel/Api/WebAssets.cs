@@ -26,6 +26,8 @@ internal static class WebAssets
         Load("page/session.js", JavaScript),
         Load("page/storage.js", JavaScript),
         Load("page/filter.js", JavaScript),
+        Load("page/filterform.js", JavaScript),
+        Load("page/play.js", JavaScript),
         Load("page/text.js", JavaScript),
         Load("page/random.js", JavaScript),
         Load("page/font.woff2", Woff2),

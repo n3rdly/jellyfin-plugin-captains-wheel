@@ -41,8 +41,17 @@ public class WheelTitlesController : WheelControllerBase
         }
 
         var watchedIds = _wheelLibrary.GetWatchedIds(user);
-        var titles = _wheelLibrary.GetWheel(user)
-            .Select(title => new { title.Id, title.Kind, title.Name, title.Year, isWatched = watchedIds.Contains(title.Id) });
+        var libraries = _wheelLibrary.GetLibraries(user);
+        var titles = _wheelLibrary.GetWheel(user).Select(title => new
+        {
+            title.Id,
+            title.Kind,
+            title.Name,
+            title.Year,
+            title.Genres,
+            libraries = libraries.Where(library => library.TitleIds.Contains(title.Id)).Select(library => library.Name),
+            isWatched = watchedIds.Contains(title.Id)
+        });
         var json = SerializeJson(titles);
         Response.Headers.Vary = "Authorization"; // accounts can share a browser cache, but not a wheel
         return Revalidated(json, "application/json", EntityTag.Compute(json));
@@ -88,6 +97,7 @@ public class WheelTitlesController : WheelControllerBase
             genres = title.Genres.Take(MaxGenres),
             title.Overview,
             title.PosterTag,
+            positionTicks = episodes is null ? _wheelLibrary.GetPositionTicks(user, title) : 0,
             episodes
         });
     }

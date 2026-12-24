@@ -12,5 +12,7 @@ test('styles keep the vendor prefixes that older browsers need', async () => {
 
     const page = await readFile(new URL('page/style.css', resources), 'utf8');
     const clamped = page.match(/-webkit-box-orient: vertical;\n\s*-webkit-line-clamp: \d+;/g);
-    assert.equal(clamped?.length, 3);
+    const boxes = page.match(/display: -webkit-box;/g);
+    assert.ok(boxes?.length > 0);
+    assert.equal(clamped?.length, boxes.length);
 });

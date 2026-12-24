@@ -45,6 +45,13 @@
                 <label><input type="radio" name="kind" value="All"><span>Everything</span></label>
             </div>
             <label id="unwatched-row"><input id="unwatched" type="checkbox"> Unwatched only</label>
+            <!-- filterform.js adds the options. -->
+            <details hidden>
+                <summary></summary>
+                <fieldset id="genres"><legend>Genres</legend><div class="options"></div></fieldset>
+                <fieldset id="libraries"><legend>Libraries</legend><div class="options"></div></fieldset>
+                <button id="clear" type="button" class="plain" hidden>Clear these choices</button>
+            </details>
         </fieldset>
         <p id="status" role="status"></p>
         <p id="account" hidden><span id="account-name"></span> <button id="signout" type="button" class="plain" hidden>Sign out</button></p>

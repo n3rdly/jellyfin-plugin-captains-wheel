@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { Kind } from '../../Jellyfin.Plugin.CaptainsWheel/Resources/page/filter.js';
-import { describeCount, describeFacts, getLinks } from '../../Jellyfin.Plugin.CaptainsWheel/Resources/page/text.js';
+import { describeCount, describeFacts, describeSelection, getLinks, getPageLinks } from '../../Jellyfin.Plugin.CaptainsWheel/Resources/page/text.js';
 
 test('describeFacts lists what is known', () => {
     const movie = { year: 1988, minutes: 124, rating: 'R', genres: ['Animation', 'Action'] };
@@ -26,6 +26,34 @@ test('describeCount tells what is on the wheel', () => {
     assert.equal(describe(1, Kind.Movie), '1 movie on the wheel');
     assert.equal(describe(2, Kind.All), '2 titles on the wheel');
     assert.equal(describe(2, Kind.Series, true), '2 unwatched TV shows on the wheel');
+});
+
+test('describeCount explains when the chosen genres and libraries leave nothing', () => {
+    assert.equal(describeCount(0, { kind: Kind.Movie, isUnwatchedOnly: false }, true), 'No movies match your choice of genres and libraries.');
+    assert.equal(describeCount(0, { kind: Kind.All, isUnwatchedOnly: true }, true), 'No unwatched titles match your choice of genres and libraries.');
+    assert.equal(describeCount(2, { kind: Kind.Movie, isUnwatchedOnly: false }, true), '2 movies on the wheel');
+});
+
+test('describeSelection names what was chosen, unless it is a lot', () => {
+    const describe = (genres, libraries) => describeSelection({ genres, libraries }, true);
+    assert.equal(describe([], []), 'Choose genres and libraries');
+    assert.equal(describeSelection({ genres: [], libraries: [] }, false), 'Choose genres');
+    assert.equal(describe(['Comedy'], []), 'Only Comedy');
+    assert.equal(describe([], ['Kids']), 'Only in Kids');
+    assert.equal(describe(['Comedy', 'Crime', 'Drama'], ['4K', 'Kids']), 'Only Comedy, Crime or Drama in 4K or Kids');
+    assert.equal(describe(['Action', 'Comedy', 'Crime', 'Drama'], []), 'Only 4 genres');
+});
+
+// Next to the buttons that play something, for people who want to look at its page first.
+test('getPageLinks leads to everything that can be played', () => {
+    const first = { id: 'first', season: 1, number: 1 };
+    const next = { id: 'next', season: 2, number: 5 };
+    const describe = episodes => getPageLinks({ id: 'title', episodes }).map(({ id, label }) => `${id}: ${label}`);
+
+    assert.deepEqual(describe(null), ['title: Go to this movie']);
+    assert.deepEqual(describe({ first, next: null }), ['first: Go to S1 E1']);
+    assert.deepEqual(describe({ first, next: first }), ['first: Go to S1 E1']);
+    assert.deepEqual(describe({ first, next }), ['next: Go to S2 E5', 'first: Go to S1 E1']);
 });
 
 test('getLinks offers to continue a series that was started, and always its first episode', () => {

@@ -7,4 +7,5 @@ namespace Jellyfin.Plugin.CaptainsWheel.Titles;
 /// <param name="Name">The title.</param>
 /// <param name="Season">The number of the season. Specials are in season 0.</param>
 /// <param name="Number">The number in the season.</param>
-public sealed record WheelEpisode(string Id, string Name, int? Season, int? Number);
+/// <param name="PositionTicks">Where the account has stopped watching it, or 0.</param>
+public sealed record WheelEpisode(string Id, string Name, int? Season, int? Number, long PositionTicks);

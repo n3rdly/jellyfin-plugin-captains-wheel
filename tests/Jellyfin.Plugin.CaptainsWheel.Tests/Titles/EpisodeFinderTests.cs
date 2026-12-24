@@ -36,7 +36,7 @@ public sealed class EpisodeFinderTests : IDisposable
 
         var choices = _episodeFinder.Find(_jellyfin.Child, _seriesId)!;
 
-        Assert.Equal(new WheelEpisode(TestTitles.Id(14).ToString("N"), "Episode 14", 2, 3), choices.First);
+        Assert.Equal(new WheelEpisode(TestTitles.Id(14).ToString("N"), "Episode 14", 2, 3, 0), choices.First);
         Assert.Null(choices.Next);
         Assert.Equal(2, choices.SeasonCount);
     }
@@ -77,11 +77,12 @@ public sealed class EpisodeFinderTests : IDisposable
         _jellyfin.SeriesManager
             .Setup(manager => manager.GetNextUp(It.Is<NextUpQuery>(query => query.User == _jellyfin.Child && query.SeriesId == _seriesId && query.EnableResumable), It.IsAny<DtoOptions>()))
             .Returns(new QueryResult<BaseItem>([next]));
-        _jellyfin.UserDataManager.Setup(manager => manager.GetUserData(_jellyfin.Child, next)).Returns(new UserItemData { Key = "key", PlaybackPositionTicks = position });
+        _jellyfin.SetPosition(next, position);
 
         var choices = _episodeFinder.Find(_jellyfin.Child, _seriesId)!;
 
         Assert.Equal(isExpected ? next.Id.ToString("N") : null, choices.Next?.Id);
+        Assert.Equal(isExpected ? position : null, choices.Next?.PositionTicks);
         Assert.Equal(first.Id.ToString("N"), choices.First.Id);
     }
 }

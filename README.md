@@ -1,8 +1,8 @@
 # Captain's Wheel for Jellyfin
 
 A Jellyfin plugin that adds a wheel holding every movie and TV show you can watch. Spin it and it
-picks one. Administrators can take genres and ratings off the wheel, for everyone or for one
-account.
+picks one, ready to play. Choose genres and libraries if you are in the mood for something in
+particular. Administrators can take genres and ratings off the wheel, for everyone or for one account.
 
 Needs **Jellyfin 12**. It does not work on 10.11 or older.
 
@@ -23,9 +23,9 @@ Other plugins pick something at random too. As of December 2026, none of the one
 
 | Choose what to spin | Spin |
 | --- | --- |
-| ![The wheel with 248 titles, a Spin button, and buttons for movies, TV shows or everything](docs/images/wheel.png) | ![The wheel while it is spinning, with the title that is passing the pointer](docs/images/spinning.png) |
-| **It lands on a movie** | **Or on a TV show, where you can continue or start over** |
-| ![The winning movie with its poster, description and a link to it](docs/images/movie.png) | ![The winning TV show with links to continue with season 2, episode 3 or to start from the first episode](docs/images/tv-show.png) |
+| ![The wheel with a Spin button, buttons for movies, TV shows or everything, and the genres and libraries to choose from](docs/images/wheel.png) | ![The wheel while it is spinning, with the title that is passing the pointer](docs/images/spinning.png) |
+| **It lands on a movie, ready to play** | **Or on a TV show, where you can continue or start over** |
+| ![The winning movie with its poster, description and a Play button](docs/images/movie.png) | ![The winning TV show with a button to continue with season 2, episode 3 and one to start from the first episode](docs/images/tv-show.png) |
 
 | On a phone | Parental controls, for administrators |
 | --- | --- |
@@ -80,17 +80,24 @@ uninstall it in the Dashboard. To also clear the parental controls, delete
 | Android TV, Fire TV, LG, Samsung | Opens a page with a Play button. The wheel spins on the TV, then the movie it lands on starts. |
 | Roku, Apple TV | Opens a short list with the spin and its movie, because these apps can't play the two as one item. Press Play. |
 
-Each account's wheel holds only what that account can see. **Unwatched only** takes off what it has
-already watched. If the wheel lands on a TV show you have started, you can continue with the next
-episode or start from the first one.
+Each account's wheel holds only what that account can see. You can narrow it down further:
 
-TV apps only spin movies, because the wheel and the movie play as one video there. A new spin is ready
-after you have watched the last one. TV apps may call the movie "The wheel's pick" so the answer isn't
-given away.
+- **Unwatched only** takes off what you have already watched.
+- **Choose genres and libraries** leaves only the ones you select. With Comedy and Family, the wheel
+  holds everything that is a comedy, a family title or both. The numbers show how many titles each has.
+
+The wheel remembers this on each device, for the next time.
+
+**Play** starts what the wheel lands on. If you have not finished it, it resumes where you stopped. With a
+TV show you have started, you can continue with the next episode or start from the first one.
+
+TV apps only spin movies, because the wheel and the movie play as one video there. They do not follow
+what you choose on the page, only the parental controls. A new spin is ready after you have watched the
+last one. TV apps may call the movie "The wheel's pick" so the answer isn't given away.
 
 An administrator can turn the tile off for the whole server under Dashboard > Captain's Wheel; a menu
 link to the wheel is shown instead. The wheel is always at your Jellyfin address followed by
-`/CaptainsWheel`.
+`/CaptainsWheel`. Opened there, outside of Jellyfin, it has a link to the winner instead of a Play button.
 
 The server makes the TV videos ahead of time with Jellyfin's own ffmpeg, using about 20 MB
 of disk per account.
@@ -115,7 +122,8 @@ Good to know:
 
 - Titles and controls need a valid Jellyfin sign-in. The page itself is public but
   holds nothing private.
-- All rules are applied on the server. Movies and shows outside an account's libraries, over its
+- All rules are applied on the server. The choice of genres and libraries on the wheel can only narrow down
+  what is left. Movies and shows outside an account's libraries, over its
   Jellyfin rating limit, or off its wheel are never sent to it.
 - The settings use the same check as Jellyfin's own Dashboard: the server refuses anyone who is not
   an administrator.

@@ -17,16 +17,19 @@ public sealed class WheelLibrary
     private const int MaxOverviewLength = 600;
 
     private readonly ILibraryManager _libraryManager;
+    private readonly IUserDataManager _userDataManager;
     private readonly ControlStore _controlStore;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="WheelLibrary"/> class.
     /// </summary>
     /// <param name="libraryManager">Instance of the <see cref="ILibraryManager"/> interface.</param>
+    /// <param name="userDataManager">Instance of the <see cref="IUserDataManager"/> interface.</param>
     /// <param name="controlStore">Instance of the <see cref="ControlStore"/> class.</param>
-    public WheelLibrary(ILibraryManager libraryManager, ControlStore controlStore)
+    public WheelLibrary(ILibraryManager libraryManager, IUserDataManager userDataManager, ControlStore controlStore)
     {
         _libraryManager = libraryManager;
+        _userDataManager = userDataManager;
         _controlStore = controlStore;
     }
 
@@ -43,7 +46,7 @@ public sealed class WheelLibrary
     /// </summary>
     /// <param name="user">The account.</param>
     /// <returns>The movies.</returns>
-    public IReadOnlyList<WheelTitle> GetCaptainsWheel(User user)
+    public IReadOnlyList<WheelTitle> GetMovieWheel(User user)
         => ApplyControls(user, FindTitles(CreateQuery(user, BaseItemKind.Movie)));
 
     /// <summary>
@@ -65,8 +68,30 @@ public sealed class WheelLibrary
     {
         var query = CreateQuery(user, BaseItemKind.Movie, BaseItemKind.Series);
         query.IsPlayed = true;
-        return _libraryManager.GetItemIds(query).Select(id => id.ToString("N")).ToHashSet();
+        return FindIds(query);
     }
+
+    /// <summary>
+    /// Gets the libraries an account can open in Jellyfin, with the movies and TV shows in them.
+    /// </summary>
+    /// <param name="user">The account.</param>
+    /// <returns>The libraries. Some may have nothing that is on the wheel.</returns>
+    public IReadOnlyList<LibraryContents> GetLibraries(User user)
+        => _libraryManager.GetUserRootFolder()
+            .GetChildren(user, true)
+            .OfType<CollectionFolder>()
+            .Where(library => library.PhysicalFolderIds.Length > 0) // without folders, the query would find everything
+            .Select(library => new LibraryContents(library.Name, GetIdsIn(library, user)))
+            .ToList();
+
+    /// <summary>
+    /// Gets how far an account has watched a title that it has not finished.
+    /// </summary>
+    /// <param name="user">The account.</param>
+    /// <param name="title">The title.</param>
+    /// <returns>The position in ticks, or 0 to start at the beginning.</returns>
+    public long GetPositionTicks(User user, WheelTitle title)
+        => _libraryManager.GetItemById(Guid.Parse(title.Id)) is { } item ? _userDataManager.GetPositionTicks(user, item) : 0;
 
     // Passing the user makes Jellyfin apply its library access and rating limits.
     private static InternalItemsQuery CreateQuery(User? user, params BaseItemKind[] kinds)
@@ -112,13 +137,24 @@ public sealed class WheelLibrary
     }
 
     // This is the only place that applies the parental controls. Anything that shows, picks or plays
-    // a title has to get it from GetWheel or GetCaptainsWheel.
+    // a title has to get it from GetWheel or GetMovieWheel.
     private List<WheelTitle> ApplyControls(User user, IReadOnlyList<WheelTitle> titles)
     {
         var everyone = _controlStore.Everyone;
         var own = _controlStore.GetRestrictions(user.Id);
         return titles.Where(title => !everyone.Blocks(title) && !own.Blocks(title)).ToList();
     }
+
+    // Jellyfin finds the contents of a library in the same way: by the folders it consists of.
+    private HashSet<string> GetIdsIn(CollectionFolder library, User user)
+    {
+        var query = CreateQuery(user, BaseItemKind.Movie, BaseItemKind.Series);
+        query.TopParentIds = library.PhysicalFolderIds;
+        return FindIds(query);
+    }
+
+    private HashSet<string> FindIds(InternalItemsQuery query)
+        => _libraryManager.GetItemIds(query).Select(id => id.ToString("N")).ToHashSet();
 
     private List<WheelTitle> FindTitles(InternalItemsQuery query)
         => _libraryManager.GetItemList(query)

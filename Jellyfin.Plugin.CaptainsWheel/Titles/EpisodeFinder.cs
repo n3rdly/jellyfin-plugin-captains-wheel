@@ -57,11 +57,16 @@ public sealed class EpisodeFinder
             .Where(episode => episode.ParentIndexNumber is not null and not SpecialsSeason)
             .DistinctBy(episode => episode.ParentIndexNumber)
             .Count();
-        return new EpisodeChoices(Describe(first), FindNext(user, series, first) is { } next ? Describe(next) : null, seasonCount);
+        return new EpisodeChoices(Describe(user, first), FindNext(user, series, first) is { } next ? Describe(user, next) : null, seasonCount);
     }
 
-    private static WheelEpisode Describe(Episode episode)
-        => new(episode.Id.ToString("N"), episode.Name ?? string.Empty, episode.ParentIndexNumber, episode.IndexNumber);
+    private WheelEpisode Describe(User user, Episode episode)
+        => new(
+            Id: episode.Id.ToString("N"),
+            Name: episode.Name ?? string.Empty,
+            Season: episode.ParentIndexNumber,
+            Number: episode.IndexNumber,
+            PositionTicks: _userDataManager.GetPositionTicks(user, episode));
 
     // All episodes that are on the server, in the order to watch them. Specials come last, because
     // nobody wants to start a series with them.
@@ -93,7 +98,7 @@ public sealed class EpisodeFinder
         }
 
         // Jellyfin suggests the first episode to accounts that have not started the series.
-        var hasStarted = next.Id != first.Id || _userDataManager.GetUserData(user, next) is { PlaybackPositionTicks: > 0 };
+        var hasStarted = next.Id != first.Id || _userDataManager.GetPositionTicks(user, next) > 0;
         return hasStarted ? next : null;
     }
 }

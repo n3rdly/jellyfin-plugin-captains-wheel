@@ -1,7 +1,7 @@
 ---
 name: "Captain's Wheel"
 guid: "7b0c0c64-5b0e-4a53-9d0c-6a1f0d3e92b1"
-version: "1.6.0.0"
+version: "1.7.0.0"
 targetAbi: "12.0.0.0"
 framework: "net10.0"
 overview: "Spin a wheel to pick a movie or TV show"
@@ -13,4 +13,5 @@ owner: "n3rdly"
 artifacts:
 - "Jellyfin.Plugin.CaptainsWheel.dll"
 changelog: >
-  Movie Wheel is now Captain's Wheel. Delete the old "Movie Wheel" folder from the plugins folder
+  Play the winner right from the wheel. Choose genres and libraries, for example only comedies. Reload
+  Jellyfin in the browser and restart the phone apps after the update

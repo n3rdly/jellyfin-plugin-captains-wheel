@@ -12,8 +12,8 @@
 All of them get their titles from `WheelLibrary`, the only place that applies the parental controls. TV
 apps only get movies.
 
-What has been watched, and which episode is next, comes from Jellyfin: the wheel uses the same queries as
-its own "Next Up".
+What has been watched, which episode is next and what is in a library comes from Jellyfin: the wheel uses
+the same queries as its own pages.
 
 ## Folders
 
@@ -33,13 +33,23 @@ its own "Next Up".
 
 | Folder | Purpose |
 | --- | --- |
-| `page` | The page. `main.js` runs it, `wheel.js` draws, `filter.js` holds what people chose to spin, `session.js` sends requests |
+| `page` | The page. `main.js` runs it, `wheel.js` draws, `filter.js` decides which titles match what people chose in `filterform.js`, `play.js` starts the winner, `session.js` sends requests |
 | `client` | What is added to Jellyfin's web client |
 | `dashboard` | The plugin's settings page in the Dashboard, with the parental controls |
 | `tv` | Images of the tile, and the font for the videos |
 
 Files in `page` and `client` are only served if they are listed in `Api/WebAssets.cs`. Jellyfin itself
 serves the ones in `dashboard`, which `Plugin.cs` lists.
+
+## Playing the winner on the page
+
+The player belongs to Jellyfin's web client, and plugins cannot reach it. But a play button works anywhere
+in the web client as long as it has the same attributes as the ones on its tiles. So the page sends a
+message to `home.js`, which opens the page of the movie or episode and clicks such a button. If a future
+version of Jellyfin changes that, people still end up on the right page.
+
+Jellyfin also has an API to control players remotely. It is no alternative, because it needs a WebSocket
+connection, which some reverse proxies block, and it could start the movie in another tab.
 
 ## The life of a spin on a TV
 
