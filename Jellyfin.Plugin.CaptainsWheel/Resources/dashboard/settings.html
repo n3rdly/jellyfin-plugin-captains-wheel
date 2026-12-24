@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Captain's Wheel</title>
+</head>
+<body>
+    <!-- Jellyfin's web client passes this element to settings.js, which Plugin.cs calls CaptainsWheel.js. -->
+    <div id="CaptainsWheelPage" data-role="page" class="page type-interior pluginConfigurationPage" data-controller="__plugin/CaptainsWheel.js" data-require="emby-button,emby-checkbox,emby-select">
+        <style>
+            #CaptainsWheelFields {
+                border: 0;
+                margin: 0;
+                padding: 0;
+                min-width: 0;
+            }
+
+            #CaptainsWheelPage .checkboxList {
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(15em, 1fr));
+                column-gap: 1.5em;
+            }
+
+            /* Not :disabled, which would also match everything while a request is running. */
+            #CaptainsWheelPage .checkboxList [disabled] ~ * {
+                opacity: 0.5;
+            }
+        </style>
+        <div data-role="content">
+            <div class="content-primary">
+                <!-- Hidden until the settings are loaded, so that nobody can save an empty form over them. -->
+                <form id="CaptainsWheelForm" class="hide">
+                    <!-- Disabled while a request is running. -->
+                    <fieldset id="CaptainsWheelFields">
+                        <h1>Captain's Wheel</h1>
+                        <p>A wheel that picks a movie or TV show. Each account's wheel has what that account can see. <a is="emby-linkbutton" class="button-link" href="../CaptainsWheel" target="_blank" rel="noopener noreferrer">Open the wheel</a></p>
+
+                        <div class="checkboxContainer checkboxContainer-withDescription">
+                            <label class="emby-checkbox-label">
+                                <input id="CaptainsWheelTile" type="checkbox" is="emby-checkbox">
+                                <span>Show on everyone's home screen</span>
+                            </label>
+                            <div class="fieldDescription checkboxFieldDescription">If this is off, the web and mobile apps show a menu link to the wheel instead.</div>
+                        </div>
+
+                        <h2>Parental controls</h2>
+                        <p>Untick what should stay off the wheel. A movie or TV show is off if any of its genres, or its rating, is unticked.</p>
+
+                        <div class="selectContainer">
+                            <select id="CaptainsWheelAccount" is="emby-select" class="emby-select-withcolor" label="Applies to"></select>
+                            <div id="CaptainsWheelCount" class="fieldDescription" role="status"></div>
+                        </div>
+
+                        <h3 id="CaptainsWheelGenresTitle" class="checkboxListLabel">Genres on the wheel</h3>
+                        <div id="CaptainsWheelGenres" class="checkboxList paperList checkboxList-paperList" role="group" aria-labelledby="CaptainsWheelGenresTitle"></div>
+
+                        <h3 id="CaptainsWheelRatingsTitle" class="checkboxListLabel">Ratings on the wheel</h3>
+                        <div id="CaptainsWheelRatings" class="checkboxList paperList checkboxList-paperList" role="group" aria-labelledby="CaptainsWheelRatingsTitle"></div>
+
+                        <p class="fieldDescription">This only changes the wheel. To stop someone from playing something, use Jellyfin's own parental controls under Users.</p>
+
+                        <button is="emby-button" type="submit" class="raised button-submit block emby-button">
+                            <span>Save</span>
+                        </button>
+                    </fieldset>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

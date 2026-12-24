@@ -1,0 +1,51 @@
+name: Test
+
+on:
+  push:
+    branches:
+      - '**' # not tags, which the release workflow tests
+  pull_request:
+  workflow_call:
+  schedule:
+    - cron: '0 6 * * 1' # finds new advisories for packages that have not changed
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      # Pinned by commit, because tags can be moved. Renovate updates them.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Install ffmpeg for the smoke tests
+        run: sudo apt-get update && sudo apt-get install --yes ffmpeg
+
+      - name: Test the plugin
+        run: dotnet test
+
+      # Without install scripts, because none of these packages needs them.
+      - name: Install the tools for the pages
+        run: npm ci --ignore-scripts
+
+      - name: Lint the pages
+        run: npm run lint
+
+      - name: Lint the scripts
+        run: shellcheck scripts/*.sh
+
+      - name: Test the pages
+        run: npm test
+
+      - name: Check packages for known vulnerabilities
+        run: |
+          dotnet list package --vulnerable --include-transitive | tee vulnerable.txt
+          ! grep --quiet "has the following vulnerable packages" vulnerable.txt
+          npm audit

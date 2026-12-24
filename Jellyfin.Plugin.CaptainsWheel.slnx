@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Jellyfin.Plugin.CaptainsWheel/Jellyfin.Plugin.CaptainsWheel.csproj" />
+  <Project Path="tests/Jellyfin.Plugin.CaptainsWheel.Tests/Jellyfin.Plugin.CaptainsWheel.Tests.csproj" />
+</Solution>

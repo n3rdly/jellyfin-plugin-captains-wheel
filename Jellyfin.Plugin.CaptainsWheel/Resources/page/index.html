@@ -1,0 +1,56 @@
+<!doctype html>
+<!-- Links are relative to /CaptainsWheel, so that they work with any base URL. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Captain's Wheel</title>
+<link rel="icon" href="CaptainsWheel/favicon.svg">
+<link rel="stylesheet" href="CaptainsWheel/style.css">
+<script src="CaptainsWheel/main.js" type="module"></script>
+</head>
+<body>
+<a id="back-link" href="web/">Back to Jellyfin</a>
+<main>
+    <div id="wheel-area"><canvas id="wheel" aria-hidden="true"></canvas></div>
+    <section id="panel">
+        <!-- Shows the passing titles, which would overwhelm screen readers. They announce the result. -->
+        <div id="ticker" aria-hidden="true">
+            <h1 id="title">Captain's Wheel</h1>
+            <p id="subtitle">Loading your wheel…</p>
+        </div>
+        <article id="result" hidden>
+            <img id="poster" alt="" hidden>
+            <div>
+                <h2 id="result-title" tabindex="-1"></h2>
+                <p id="result-facts"></p>
+                <p id="result-overview"></p>
+            </div>
+        </article>
+        <!-- Shown if Jellyfin's web client is not signed in in this browser. -->
+        <form id="signin" hidden>
+            <div><label for="username">Jellyfin user name</label><input id="username" autocomplete="username" maxlength="200" required></div>
+            <div><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" maxlength="500"></div>
+            <button type="submit">Sign in</button>
+        </form>
+        <div id="actions">
+            <button id="spin" type="button" disabled>Spin</button>
+            <div id="links" hidden></div>
+        </div>
+        <fieldset id="filter" aria-label="What to put on the wheel" hidden>
+            <div id="kinds">
+                <label><input type="radio" name="kind" value="Movie"><span>Movies</span></label>
+                <label><input type="radio" name="kind" value="Series"><span>TV shows</span></label>
+                <label><input type="radio" name="kind" value="All"><span>Everything</span></label>
+            </div>
+            <label id="unwatched-row"><input id="unwatched" type="checkbox"> Unwatched only</label>
+        </fieldset>
+        <p id="status" role="status"></p>
+        <p id="account" hidden><span id="account-name"></span> <button id="signout" type="button" class="plain" hidden>Sign out</button></p>
+    </section>
+</main>
+
+<noscript>This page needs JavaScript to spin the wheel.</noscript>
+</body>
+</html>

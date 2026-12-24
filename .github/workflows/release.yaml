@@ -1,0 +1,38 @@
+# Publishes a version when its tag is pushed, for example v1.6.0. Everyone who has added the plugin
+# repository to their Jellyfin server is then offered the update.
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    uses: ./.github/workflows/test.yaml
+
+  release:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # to create the release
+    steps:
+      # Pinned by commit, because tags can be moved. Renovate updates them.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Install Jellyfin's packaging tool
+        run: pipx install jprm==1.1.0
+
+      - name: Build the package
+        run: scripts/package.sh
+
+      - name: Publish the package
+        run: scripts/publish.sh
+        env:
+          GH_TOKEN: ${{ github.token }}

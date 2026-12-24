@@ -1,0 +1,14 @@
+/* Gives the wheel's menu entries a wheel icon. Jellyfin picks the icon by library type and cannot be
+   told to use another one, so its icon is masked with the shape of a wheel. Filling the icon with its
+   own color hides the original drawing, and still follows the theme and the active state.
+
+   The id must match IdPrefix in SpinVideoItems.cs. */
+a[href*="7b0c0c645b0e4a53"]:not(.cardImageContainer) :is(.MuiSvgIcon-root, .material-icons),
+a[href$="/CaptainsWheel"] :is(.MuiSvgIcon-root, .material-icons) {
+    background-color: currentcolor;
+
+    /* Without the prefixed property, browsers older than Chrome 120 show a solid square. Unlike
+       jellyfin-web, this plugin has no build step that adds prefixes. */
+    -webkit-mask: url("icon.svg") center / 1em 1em no-repeat;
+    mask: url("icon.svg") center / 1em 1em no-repeat;
+}
