@@ -8,7 +8,7 @@ Needs **Jellyfin 12**. It does not work on 10.11 or older.
 
 ## What makes it different
 
-Other plugins pick something at random too. As of December 2026, none of the ones we found does these:
+Other plugins pick something at random too. As of December 2026, none of the ones I found does these:
 
 - **The wheel spins on your TV.** Press Play on its tile with your remote. The wheel spins on the TV and
   lands on a movie, and then that movie plays. You need no phone or computer, and the app doesn't have to
@@ -17,7 +17,7 @@ Other plugins pick something at random too. As of December 2026, none of the one
   everyone or for one account. They work on top of the ones in Jellyfin, which the wheel follows as well.
 - **It asks where to start a TV show.** If you have already started it, you can continue with the next
   episode or go back to the first one, right from the result.
-- **It is a real wheel,** with a slice for every movie and TV show you can watch.
+- **It's wheel-y cool.**
 
 ## Screenshots
 
@@ -65,12 +65,9 @@ On Debian or Ubuntu, also give it to Jellyfin's user:
 **Updating:** delete the old `Captain's Wheel_...` folder from the plugins folder and
 unpack the new one. Parental controls are kept.
 
-**Coming from Movie Wheel,** its name before version 1.6: delete the `Movie Wheel_...` folder from the
-plugins folder before you restart Jellyfin. All settings are kept.
-
 **Removing it:** first turn off the tile (see "Using it"), so nothing is left behind. Then
 uninstall it in the Dashboard. To also clear the parental controls, delete
-`movie-wheel.json` and `movie-wheel-tv.json` from `plugins/configurations`.
+`*-wheel.json` and `*-wheel-tv.json` from `plugins/configurations`.
 
 ## Using it
 
