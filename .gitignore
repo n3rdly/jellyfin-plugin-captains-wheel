@@ -4,3 +4,10 @@ obj/
 .idea/
 artifacts
 node_modules/
+.vscode/
+.DS_Store
+.env
+*.user
+*.log
+TestResults/
+/*.tar.gz
