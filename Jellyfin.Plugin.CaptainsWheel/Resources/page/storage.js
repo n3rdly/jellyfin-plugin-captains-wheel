@@ -10,7 +10,6 @@ export function readStorage(key) {
     }
 }
 
-/** Stores a value, or removes it if it is null. */
 export function writeStorage(key, value) {
     try {
         if (value === null) {

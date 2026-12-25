@@ -2,14 +2,12 @@
 
 ## 1.7.0
 
-- Play the winner right from the wheel. A movie or episode you have not finished resumes where you
-  stopped, or starts over if you prefer. Links next to the buttons still lead to the page of the movie or
-  episode. TV apps play their spins as before.
-- Choose genres and libraries, for example only comedies and family movies. This is a choice of each
-  person, remembered on the device. It cannot bring back what the parental controls take off.
+- Play the winner right from the wheel. It resumes if you stopped halfway, or you can start over.
+- Choose genres and libraries, for example only comedies and family movies. It's remembered on each device,
+  and can't bring back what the parental controls take off.
 - Names no longer cover each other near the middle of the wheel.
-- After the update, reload Jellyfin in the browser and restart the phone apps. Until then, Play opens the
-  page of the movie or episode instead.
+- Reload Jellyfin in the browser and restart the phone apps after the update. Until you do, Play only opens
+  the page of the movie or episode.
 
 ## 1.6.0
 
@@ -20,17 +18,16 @@
 ## 1.5.0
 
 - The wheel can hold movies, TV shows or everything. Choose it on the wheel's page.
-- "Unwatched only" takes off what you have already watched. A TV show counts as watched once you have
-  seen all of its episodes.
-- If the wheel lands on a TV show you have started, you can continue with the next episode or start from
-  the first one.
+- "Unwatched only" leaves out what you've already seen. A TV show counts as watched once you've seen all of
+  its episodes.
+- For a TV show you've started, you can continue with the next episode or go back to the first one.
 - The parental controls apply to TV shows as well.
 - TV apps still only spin movies.
 
 ## 1.4.1
 
-- Nothing changes in how the plugin works. The source code has standard linters for the pages, tests
-  for the settings page, and uses ASP.NET Core to validate settings.
+- Only internal changes: linters for the pages, tests for the settings page, and ASP.NET Core validates the
+  settings.
 
 ## 1.4.0
 
@@ -45,11 +42,11 @@
 - Fixed a rare error that could make the server forget a spin it had prepared.
 - Stopping Jellyfin also stops a video that is being made.
 - Damaged files, unreadable posters and a missing ffmpeg are reported in Jellyfin's log.
-- The source code follows the conventions of Jellyfin's own plugins, and has tests.
+- The code follows the conventions of Jellyfin's own plugins, and has tests.
 
 ## 1.3.6
 
-- The source code is reorganised and documented. Nothing changes in how the wheel works.
+- Reorganized the code. The wheel works the same.
 - The task that prepares the spins, under Dashboard > Scheduled Tasks, goes back to its standard
   times: when Jellyfin starts, and every hour. This only matters if you had changed them.
 

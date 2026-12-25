@@ -3,13 +3,8 @@ using Microsoft.Extensions.Logging;
 
 namespace Jellyfin.Plugin.CaptainsWheel.Spins;
 
-/// <summary>
-/// The spin videos of one account: the one that can be played and the one after it.
-/// </summary>
-/// <remarks>
-/// All members are thread-safe. The files and the state that describes them only change together,
-/// while holding the same lock.
-/// </remarks>
+// The spin videos of one account: the one that can be played, and the one after it. Thread-safe. The files
+// and the state only change together, under the same lock.
 internal sealed class SpinShelf : IDisposable
 {
     private readonly string _statePath;
@@ -27,24 +22,13 @@ internal sealed class SpinShelf : IDisposable
         _state = state;
     }
 
-    /// <summary>
-    /// Gets the folder that holds the files.
-    /// </summary>
     public string Folder { get; }
 
-    /// <summary>
-    /// Gets the path of the video that can be played.
-    /// </summary>
     public string ShownVideoPath { get; }
 
-    /// <summary>
-    /// Gets the lock that lets only one request at a time decide which spin to show.
-    /// </summary>
+    // Lets only one request at a time decide which spin to show.
     public SemaphoreSlim RequestLock { get; } = new(1, 1);
 
-    /// <summary>
-    /// Gets the current state.
-    /// </summary>
     public SpinShelfState State
     {
         get
@@ -56,17 +40,8 @@ internal sealed class SpinShelf : IDisposable
         }
     }
 
-    /// <summary>
-    /// Gets a value indicating whether there is a video that can be played.
-    /// </summary>
     public bool HasShownVideo => State.Shown is not null && File.Exists(ShownVideoPath);
 
-    /// <summary>
-    /// Loads the shelf from its folder, which does not have to exist yet.
-    /// </summary>
-    /// <param name="folder">The folder.</param>
-    /// <param name="logger">The logger.</param>
-    /// <returns>The shelf.</returns>
     public static SpinShelf Load(string folder, ILogger logger)
     {
         var statePath = Path.Combine(folder, "spins.json");
@@ -87,10 +62,6 @@ internal sealed class SpinShelf : IDisposable
         return new SpinShelf(folder, statePath, state);
     }
 
-    /// <summary>
-    /// Changes and saves the state. The folder must exist.
-    /// </summary>
-    /// <param name="change">Returns the new state for the current one.</param>
     public void Update(Func<SpinShelfState, SpinShelfState> change)
     {
         lock (_lock)
@@ -99,11 +70,6 @@ internal sealed class SpinShelf : IDisposable
         }
     }
 
-    /// <summary>
-    /// Adds a finished video as the next one.
-    /// </summary>
-    /// <param name="videoPath">The path of the video, which is moved.</param>
-    /// <param name="spin">The spin it shows.</param>
     public void AddNext(string videoPath, Spin spin)
     {
         lock (_lock)
@@ -113,11 +79,6 @@ internal sealed class SpinShelf : IDisposable
         }
     }
 
-    /// <summary>
-    /// Replaces the video that can be played by the next one.
-    /// </summary>
-    /// <param name="policy">The policy that has to allow it.</param>
-    /// <returns><c>true</c> if it was replaced, or <c>false</c> if there is no next one that is allowed.</returns>
     public bool TryAdvance(SpinPolicy policy)
     {
         lock (_lock)
@@ -134,9 +95,6 @@ internal sealed class SpinShelf : IDisposable
         }
     }
 
-    /// <summary>
-    /// Removes the video that can be played.
-    /// </summary>
     public void RemoveShown()
     {
         lock (_lock)
@@ -149,11 +107,7 @@ internal sealed class SpinShelf : IDisposable
         }
     }
 
-    /// <summary>
-    /// Sets when the video counts as watched. A video that was started keeps its earlier time.
-    /// </summary>
-    /// <param name="time">The time.</param>
-    /// <param name="hasEnded">Whether playback has ended, which overrules any earlier time.</param>
+    // A video that was started keeps its earlier time, unless playback has ended.
     public void SetWatchedAt(DateTimeOffset time, bool hasEnded)
     {
         lock (_lock)
@@ -162,11 +116,6 @@ internal sealed class SpinShelf : IDisposable
         }
     }
 
-    /// <summary>
-    /// Determines whether the video has been watched.
-    /// </summary>
-    /// <param name="now">The current time.</param>
-    /// <returns><c>true</c> if it has.</returns>
     public bool IsWatched(DateTimeOffset now)
     {
         lock (_lock)
@@ -175,9 +124,6 @@ internal sealed class SpinShelf : IDisposable
         }
     }
 
-    /// <summary>
-    /// Deletes the folder and everything in it.
-    /// </summary>
     public void Clear()
     {
         lock (_lock)

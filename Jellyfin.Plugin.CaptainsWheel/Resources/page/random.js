@@ -1,11 +1,6 @@
 const UINT32_RANGE = 2 ** 32;
 
-/**
- * Returns a random integer from 0 up to, but not including, a maximum.
- *
- * This uses the cryptographic generator because Math.random() does not guarantee an even
- * distribution, and the wheel promises every movie the same chance.
- */
+// Math.random() doesn't guarantee an even distribution, and every movie should have the same chance.
 export function randomBelow(max) {
     if (!Number.isInteger(max) || max < 1 || max > UINT32_RANGE) {
         throw new RangeError(`Expected an integer from 1 to 2^32, but got ${max}`);
@@ -21,7 +16,7 @@ export function randomBelow(max) {
     return values[0] % max;
 }
 
-/** Shuffles an array in place (Fisher-Yates) and returns it. */
+// Fisher-Yates, in place
 export function shuffle(items) {
     for (let i = items.length - 1; i > 0; i--) {
         const j = randomBelow(i + 1);

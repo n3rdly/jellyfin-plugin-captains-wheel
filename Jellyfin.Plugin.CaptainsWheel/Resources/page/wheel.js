@@ -50,7 +50,7 @@ const FINAL_TIME_RATIO = 7 / 2;
 const MIN_SLICES_PER_SPIN = 60;
 const MAX_SLICES_IN_THREE_TURNS = 400; // passing more in seven seconds would only be a blur
 
-/** Unlike %, this never returns a negative number. Slices before the first one have those. */
+// Unlike %, this never returns a negative number. Slices before the first one have those.
 function wrap(number, length) {
     return ((number % length) + length) % length;
 }
@@ -71,35 +71,24 @@ export class Wheel {
     #sliceAngle = 0;
     #fontSize = 0;
 
-    /**
-     * @param {HTMLCanvasElement} canvas The canvas, which is kept at the size of its parent element.
-     */
     constructor(canvas) {
         this.#canvas = canvas;
         this.#context = canvas.getContext('2d');
         new ResizeObserver(() => this.layout()).observe(canvas.parentElement);
     }
 
-    /** The title at the pointer. */
     get currentTitle() {
         return this.#titles[wrap(Math.round(this.#position), this.#titles.length)];
     }
 
-    /** Sets the titles on the wheel, in this order, and turns it back to the first one. */
     setTitles(titles) {
         this.#titles = titles;
         this.#position = 0;
         this.layout();
     }
 
-    /**
-     * Turns the wheel to a title.
-     * @param {number} index The index of the title.
-     * @param {number} offset The distance from the middle of its slice at which to stop, in slices.
-     * @param {number} duration The duration in milliseconds, or 0 to skip the animation.
-     * @param {(title: object) => void} onMove Called for every frame with the title at the pointer.
-     * @returns {Promise<void>} Resolves when the wheel has stopped.
-     */
+    // The offset is how far from the middle of the slice to stop, in slices. The duration is in milliseconds,
+    // with 0 to skip the animation. onMove gets the title at the pointer for every frame.
     spinTo(index, offset, duration, onMove) {
         if (!Number.isInteger(index) || index < 0 || index >= this.#titles.length) {
             return Promise.reject(new RangeError(`There is no title ${index} on the wheel`));
@@ -132,7 +121,7 @@ export class Wheel {
         });
     }
 
-    /** Gets the next position of a title that is far enough away for a good spin. */
+    // Far enough away for a good spin.
     #getStop(index) {
         const count = this.#titles.length;
         const threeTurns = 3 * count <= MAX_SLICES_IN_THREE_TURNS ? 3 * count : 0;
@@ -140,11 +129,8 @@ export class Wheel {
         return earliest + wrap(index - earliest, count);
     }
 
-    /**
-     * Fits the wheel to the size of the canvas. With few titles the whole wheel is visible. With many it
-     * grows until the titles are readable, and only its edge is in view. Every title always has one
-     * slice of the same size, so what is drawn never misrepresents the odds.
-     */
+    // With few titles the whole wheel is visible. With many it grows until the titles are readable, and only
+    // its edge is in view. Every title has one slice of the same size, so the wheel never lies about the odds.
     layout() {
         const box = this.#canvas.parentElement.getBoundingClientRect();
         this.#width = box.width;
@@ -288,7 +274,7 @@ export class Wheel {
         return SLICE_COLORS[clashes ? 2 : colorIndex];
     }
 
-    /** Shortens a title to the available width. A binary search keeps the number of slow measurements low. */
+    // Measuring text is slow, hence the binary search.
     #shorten(title, maxWidth) {
         const fits = text => this.#context.measureText(text).width <= maxWidth;
         if (fits(title)) return title;

@@ -5,12 +5,11 @@
 // globals ApiClient and Dashboard.
 /* global ApiClient, Dashboard */
 
-/** Gets the names to block from the genres or ratings of an account. */
 export function getBlockedNames(entries) {
     return entries.filter(({ isBlocked }) => isBlocked).map(({ name }) => name);
 }
 
-/** Gets the label of a genre or rating, for example "Horror (12)". */
+// "Horror (12)"
 export function describeEntry({ name, titleCount, isBlockedForEveryone }, labelWithoutName) {
     return `${name || labelWithoutName} (${isBlockedForEveryone ? 'off for everyone' : titleCount.toLocaleString()})`;
 }
@@ -23,7 +22,6 @@ function put(path, body, options) {
     return sendRequest(path, { type: 'PUT', data: JSON.stringify(body), contentType: 'application/json', ...options });
 }
 
-/** Asks a question. Resolves to whether it was confirmed. */
 function confirm(message, title) {
     return new Promise(resolve => {
         Dashboard.confirm(message, title, resolve);
@@ -54,7 +52,7 @@ class SettingsPage {
         });
     }
 
-    /** Runs an action that sends requests. Nothing can be changed in the meantime. */
+    // Nothing can be changed while requests are running.
     async run(action, errorMessage) {
         const focusedElement = document.activeElement;
         this.fields.disabled = true;
@@ -156,7 +154,7 @@ class SettingsPage {
     }
 }
 
-/** Called by Jellyfin's web client with the element of the page. */
+// Jellyfin's web client calls this with the element of the page.
 export default function (view) {
     new SettingsPage(view);
 }

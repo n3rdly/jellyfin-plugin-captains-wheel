@@ -1,6 +1,6 @@
 # Contributing
 
-[docs/architecture.md](docs/architecture.md) explains how the plugin works and where to find things.
+See [docs/architecture.md](docs/architecture.md) for how the plugin works and where things are.
 
 ## Build and test
 
@@ -22,28 +22,27 @@ npm test                                                      # the web pages
 | `Category=Smoke` | A real video. Skipped without an ffmpeg that has libass |
 | `tests/page` | The wheel, the filters, Play and the settings page, in a simulated browser |
 
-GitHub runs all of this on every push, and looks for known vulnerabilities in packages every week as well.
-Nothing tests how the pages look or how real TV apps behave. Check those by hand if you change them.
+GitHub runs all of this on every push, and checks the packages for known vulnerabilities every week.
+How the pages look and how real TV apps behave isn't tested, so try those yourself if you change them.
 
 ## Conventions
 
-- **Follow Jellyfin.** The layout and code style are those of its
+- The layout and code style are those of Jellyfin's
   [plugin template](https://github.com/jellyfin/jellyfin-plugin-template) and
   [web client](https://github.com/jellyfin/jellyfin-web). Warnings are errors.
-- **Names say what something is for.** Services are named after their type (`_libraryManager`), booleans
-  start with `is`, `has` or `can`, and asynchronous methods end in `Async`.
-- **Comments explain why,** not what. Everything public has a doc comment.
-- **Errors are never swallowed.** Catch only what you can handle, and log it. Catch everything only where
-  the plugin runs inside Jellyfin's own requests or in the background, because it must never break Jellyfin.
-- **Parental controls fail closed.** If they cannot be read, the wheel stops working. It must not show
+- Name things for what they're for. Services are named after their type (`_libraryManager`), booleans start
+  with `is`, `has` or `can`, and asynchronous methods end in `Async`.
+- Comments are for the why. Public classes need doc comments, or the build fails.
+- Don't swallow errors. Catch what you can handle, and log it. Only catch everything where the plugin runs
+  inside Jellyfin's own requests or in the background, because it must never break Jellyfin.
+- If the parental controls can't be read, the wheel has to stop working. Never fall back to showing
   everything.
-- **Input is untrusted,** and that includes files and the titles in the library. The classes in
-  `Api/Models` validate requests. Titles are set as text and never as HTML, are cleaned before they go
-  into a video script, and never become part of a command.
-- **Saved files stay readable.** The `JsonPropertyName` attributes hold the names in files that people
-  already have. Do not change them.
-- **Packages and actions are pinned** to exact versions, and updated by hand. The npm packages are only for
-  development. The plugin ships without third-party code, except its font.
+- Don't trust input, including files and the titles in the library. The classes in `Api/Models` validate
+  requests. Titles are set as text and never as HTML, are cleaned before they go into a video script, and
+  never become part of a command.
+- Don't change the `JsonPropertyName` attributes. They're the names in files people already have.
+- Packages and actions are pinned to exact versions and updated by hand. The npm packages are only for
+  development. Nothing third-party ships with the plugin, except its font.
 
 ## Making a release
 

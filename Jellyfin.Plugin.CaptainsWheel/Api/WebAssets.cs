@@ -2,12 +2,7 @@ using System.Collections.Frozen;
 
 namespace Jellyfin.Plugin.CaptainsWheel.Api;
 
-/// <summary>
-/// The static files that can be requested.
-/// </summary>
-/// <remarks>
-/// Files are looked up in this list and never by path, so a request cannot reach anything else.
-/// </remarks>
+// Files are looked up in this list and never by path, so a request can't reach anything else.
 internal static class WebAssets
 {
     private const string Html = "text/html; charset=utf-8";
@@ -39,11 +34,6 @@ internal static class WebAssets
         Load("client/icon.svg", Svg)
     }.ToFrozenDictionary(asset => asset.FileName, StringComparer.Ordinal);
 
-    /// <summary>
-    /// Finds a file by its name, without the folder.
-    /// </summary>
-    /// <param name="fileName">The file name.</param>
-    /// <returns>The file, or <c>null</c> if there is none.</returns>
     public static WebAsset? Find(string fileName) => _assets.GetValueOrDefault(fileName);
 
     private static WebAsset Load(string path, string contentType)

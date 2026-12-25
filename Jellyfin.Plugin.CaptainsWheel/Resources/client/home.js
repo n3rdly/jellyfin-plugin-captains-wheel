@@ -64,19 +64,13 @@
         root.style.overflow = originalOverflow;
     }
 
-    /**
-     * Forwards pointer movement to Jellyfin, which hides the pointer if there is none for a while. It
-     * does not receive events from inside the frame.
-     */
+    // Jellyfin hides the pointer if it doesn't move for a while, and doesn't get events from inside the frame.
     function forwardPointerMove({ screenX, screenY, clientX, clientY, pointerType }) {
         document.dispatchEvent(new PointerEvent('pointermove', { screenX, screenY, clientX, clientY, pointerType }));
     }
 
-    /**
-     * Opens the page of a movie or episode and plays it. The web client's player is not accessible, but
-     * the play buttons on its tiles are: any button with these attributes works in a container for tiles.
-     * If playing fails, the page of the item is still there to try again.
-     */
+    // The web client's player isn't accessible, but the play buttons on its tiles are: any button with these
+    // attributes works in a container for tiles. If that fails, the page of the item is still open.
     function play({ id, kind, positionTicks }) {
         window.location.hash = '#/details?id=' + id; // closes the wheel as well
 
@@ -101,10 +95,7 @@
         });
     }
 
-    /**
-     * Opens the wheel for clicks anywhere on its tile except the menu. Jellyfin shows a play button on
-     * the tile, which would otherwise play the video for TV apps.
-     */
+    // Without this, the play button on the tile would play the video for TV apps.
     function onClick(e) {
         const tile = e.target.closest?.(`[data-id^="${ID_PREFIX}"]`);
         if (!tile || isTvLayout() || e.target.closest('[data-action="menu"]')) return;

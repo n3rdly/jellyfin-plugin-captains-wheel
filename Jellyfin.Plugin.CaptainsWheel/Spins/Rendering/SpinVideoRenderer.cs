@@ -6,13 +6,8 @@ using static Jellyfin.Plugin.CaptainsWheel.Spins.Rendering.WheelDesign;
 
 namespace Jellyfin.Plugin.CaptainsWheel.Spins.Rendering;
 
-/// <summary>
-/// Makes a video of the wheel landing on a movie, for clients that cannot show the web page.
-/// </summary>
-/// <remarks>
-/// <see cref="SliceFrames"/> draws the colored slices, <see cref="WheelScript"/> everything on top
-/// of them, and <see cref="SpinSound"/> makes the sound. ffmpeg combines them.
-/// </remarks>
+// SliceFrames draws the slices, WheelScript everything on top of them, SpinSound makes the sound, and
+// ffmpeg puts it all together.
 internal static class SpinVideoRenderer
 {
     // ffmpeg only gets these fixed names, relative to its working folder. Titles and paths from
@@ -26,17 +21,6 @@ internal static class SpinVideoRenderer
     // Enough to fill the picture after the winner when the wheel stops.
     private const int SlicesAfterWinner = 24;
 
-    /// <summary>
-    /// Makes a video.
-    /// </summary>
-    /// <param name="ffmpegPath">The path of ffmpeg.</param>
-    /// <param name="outputPath">The path to write the video to.</param>
-    /// <param name="winner">The movie the wheel lands on.</param>
-    /// <param name="wheel">All movies on the wheel.</param>
-    /// <param name="posterPath">The path of the winner's poster, or <c>null</c> to show none.</param>
-    /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>A task representing the rendering.</returns>
-    /// <exception cref="FfmpegException">ffmpeg could not make the video.</exception>
     public static async Task RenderAsync(
         string ffmpegPath,
         string outputPath,

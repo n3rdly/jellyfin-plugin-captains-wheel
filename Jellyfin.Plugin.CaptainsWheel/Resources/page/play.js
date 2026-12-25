@@ -5,10 +5,7 @@ import { describeEpisode } from './text.js';
 
 const PLAY_MESSAGE = 'captains-wheel-play'; // must match home.js
 
-/**
- * Gets the ways to start watching a title, the most likely one first.
- * @returns {{id: string, kind: string, positionTicks: number, label: string}[]}
- */
+// The most likely one comes first.
 export function getPlayOptions({ id, kind, positionTicks, episodes }) {
     if (!episodes) {
         const fromStart = { id, kind, positionTicks: 0 };
@@ -25,7 +22,6 @@ export function getPlayOptions({ id, kind, positionTicks, episodes }) {
     ];
 }
 
-/** Asks the web client to open the page of a movie or episode and to play it. That closes the wheel. */
 export function requestPlayback(jellyfinWindow, { id, kind, positionTicks }) {
     jellyfinWindow.postMessage({ type: PLAY_MESSAGE, id, kind, positionTicks }, window.location.origin);
 }

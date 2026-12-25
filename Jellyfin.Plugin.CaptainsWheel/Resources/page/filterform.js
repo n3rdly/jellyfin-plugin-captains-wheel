@@ -1,16 +1,10 @@
 import { getOptions, GROUPS, selectOption } from './filter.js';
 import { describeSelection } from './text.js';
 
-/** The part of the page where people choose what is on the wheel. */
 export class FilterForm {
     #element;
     #filter;
 
-    /**
-     * @param {HTMLFieldSetElement} element The form in index.html.
-     * @param {object} filter The filter to start with.
-     * @param {(filter: object) => void} onChange Called with the new filter when somebody changes it.
-     */
     constructor(element, filter, onChange) {
         this.#element = element;
         this.#filter = filter;
@@ -26,7 +20,6 @@ export class FilterForm {
         return this.#filter;
     }
 
-    /** Shows the genres and libraries of the titles that the account may see. */
     showOptions(titles) {
         const genres = getOptions(titles, this.#filter, 'genres');
         const libraries = getOptions(titles, this.#filter, 'libraries');
@@ -40,12 +33,11 @@ export class FilterForm {
         this.#find('details').hidden = GROUPS.every(group => this.#find('#' + group).hidden);
     }
 
-    /** Closes the genres and libraries, to make room for the result. */
+    // Makes room for the result.
     collapse() {
         this.#find('details').open = false;
     }
 
-    /** @param {(changes: object) => void} change Called with the parts of the filter that are different. */
     #listen(change) {
         this.#find('#kinds').addEventListener('change', ({ target }) => change({ kind: target.value }));
         this.#find('#unwatched').addEventListener('change', ({ target }) => change({ isUnwatchedOnly: target.checked }));

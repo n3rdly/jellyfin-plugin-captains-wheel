@@ -3,16 +3,9 @@ using MediaBrowser.Model.Dto;
 
 namespace Jellyfin.Plugin.CaptainsWheel.HomeScreen;
 
-/// <summary>
-/// Adjusts how the wheel's items look to clients.
-/// </summary>
 internal static class WheelItemPresenter
 {
-    /// <summary>
-    /// Presents the spin video as a movie in two parts. Clients then request the second part, the
-    /// winning movie, and play it right after the first.
-    /// </summary>
-    /// <param name="item">The spin video.</param>
+    // Clients then request the second part, the winning movie, and play it right after the first.
     public static void PresentAsMultiPartMovie(BaseItemDto item)
     {
         item.Type = BaseItemKind.Movie;
@@ -31,11 +24,8 @@ internal static class WheelItemPresenter
         }
     }
 
-    /// <summary>
-    /// Removes everything that reveals which movie won, because clients show it before the wheel
-    /// has spun. The id stays, so that the movie can be played.
-    /// </summary>
-    /// <param name="item">The winning movie.</param>
+    // Clients show the winner before the wheel has spun, so nothing may give it away. The id stays, or the
+    // movie couldn't be played.
     public static void HideIdentity(BaseItemDto item)
     {
         item.Name = "The wheel's pick";

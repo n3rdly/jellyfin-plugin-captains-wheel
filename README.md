@@ -1,23 +1,22 @@
 # Captain's Wheel for Jellyfin
 
-A Jellyfin plugin that adds a wheel holding every movie and TV show you can watch. Spin it and it
-picks one, ready to play. Choose genres and libraries if you are in the mood for something in
-particular. Administrators can take genres and ratings off the wheel, for everyone or for one account.
+A Jellyfin plugin for when you can't decide what to watch. Spin the wheel and it picks one of the movies and
+TV shows you can watch, and you can play it right from there. You can narrow it down to a few genres or
+libraries, and admins can keep genres and ratings off the wheel for everyone or for one account.
 
-Needs **Jellyfin 12**. It does not work on 10.11 or older.
+Needs **Jellyfin 12**. It doesn't work on 10.11 or older.
 
 ## What makes it different
 
 Other plugins pick something at random too. As of December 2026, none of the ones I found does these:
 
-- **The wheel spins on your TV.** Press Play on its tile with your remote. The wheel spins on the TV and
-  lands on a movie, and then that movie plays. You need no phone or computer, and the app doesn't have to
-  support being controlled by Jellyfin.
-- **It has its own parental controls.** Administrators take genres and ratings off the wheel, for
-  everyone or for one account. They work on top of the ones in Jellyfin, which the wheel follows as well.
-- **It asks where to start a TV show.** If you have already started it, you can continue with the next
-  episode or go back to the first one, right from the result.
-- **It's wheel-y cool.**
+- The wheel spins on your TV. Press Play on the tile with your remote, and it spins, lands on a movie and
+  starts it. You don't need a phone or computer, and the app doesn't have to support being controlled by
+  Jellyfin.
+- It has its own parental controls, on top of what Jellyfin already blocks.
+- It asks where to start a TV show. If you've already started it, you can continue with the next episode or
+  go back to the first one.
+- It's wheel-y cool.
 
 ## Screenshots
 
@@ -31,20 +30,21 @@ Other plugins pick something at random too. As of December 2026, none of the one
 | --- | --- |
 | <img src="docs/images/phone.png" alt="The wheel and the winning TV show on a phone" width="260"> | <img src="docs/images/parental-controls.png" alt="The settings page in the Dashboard, with genres and ratings unticked for the account Kids" width="560"> |
 
-The movies, TV shows and accounts in the pictures are made up.
+(The movies, shows and accounts in the pictures are made up.)
 
 ## Install
 
-Only the person who runs the server does this. Everyone else just gets a new link.
+This is for whoever runs the server. Nobody else has to install anything.
 
 1. In Jellyfin, open **Dashboard > Plugins > Manage Repositories** and add this address:
    `https://github.com/n3rdly/jellyfin-plugin-captains-wheel/releases/latest/download/manifest.json`
 2. Install Captain's Wheel from the list of plugins, and restart Jellyfin.
-3. Reload Jellyfin in the browser, and restart the phone apps. Until then the wheel has a plain icon
-   there and plays as a video. Within a few minutes everyone has a **Captain's Wheel** tile on their home
-   screen, after their libraries. (The first spins take a moment to make.)
+3. Reload Jellyfin in the browser and restart the phone apps. Until you do, the wheel has a plain icon
+   there and plays as a video.
 
-Jellyfin installs updates by itself, and uses them after its next restart.
+Within a few minutes, everyone has a **Captain's Wheel** tile on their home screen, after their libraries.
+
+Jellyfin installs updates on its own and starts using them after its next restart.
 
 ### Without the repository
 
@@ -62,11 +62,12 @@ and a `meta.json` in it. Then restart Jellyfin.
 On Debian or Ubuntu, also give it to Jellyfin's user:
 `chown -R jellyfin:jellyfin "/var/lib/jellyfin/plugins/Captain's Wheel_"*`
 
-**Updating:** delete the old `Captain's Wheel_...` folder from the plugins folder and
-unpack the new one. Parental controls are kept.
+To update, delete the old `Captain's Wheel_...` folder and unpack the new one. Your parental controls stay.
 
-**Removing it:** first turn off the tile (see "Using it"), so nothing is left behind. Then
-uninstall it in the Dashboard. To also clear the parental controls, delete
+### Removing it
+
+Turn off the tile first (see "Using it"), so nothing is left behind. Then uninstall the plugin in the
+Dashboard. If you want the parental controls gone too, delete
 `*-wheel.json` and `*-wheel-tv.json` from `plugins/configurations`.
 
 ## Using it
@@ -77,64 +78,53 @@ uninstall it in the Dashboard. To also clear the parental controls, delete
 | Android TV, Fire TV, LG, Samsung | Opens a page with a Play button. The wheel spins on the TV, then the movie it lands on starts. |
 | Roku, Apple TV | Opens a short list with the spin and its movie, because these apps can't play the two as one item. Press Play. |
 
-Each account's wheel holds only what that account can see. You can narrow it down further:
+The wheel only has what your account can see. You can narrow that down on the page. "Unwatched only" leaves
+out what you've already seen, and "Choose genres and libraries" keeps only the ones you pick. If you pick
+Comedy and Family, you get everything that's a comedy, a family title or both. The numbers show how many
+titles each one has. Each device remembers what you chose.
 
-- **Unwatched only** takes off what you have already watched.
-- **Choose genres and libraries** leaves only the ones you select. With Comedy and Family, the wheel
-  holds everything that is a comedy, a family title or both. The numbers show how many titles each has.
+Play starts whatever the wheel lands on, or resumes it if you haven't finished it. For a show you've already
+started, you can continue with the next episode or go back to the first one.
 
-The wheel remembers this on each device, for the next time.
+TV apps only spin movies, because the wheel and the movie are played as one video there. They follow the
+parental controls, but not what you choose on the page. You get a new spin once you've watched the last one.
+They may call the movie "The wheel's pick" so the answer isn't given away.
 
-**Play** starts what the wheel lands on. If you have not finished it, it resumes where you stopped. With a
-TV show you have started, you can continue with the next episode or start from the first one.
+Admins can turn the tile off for the whole server under Dashboard > Captain's Wheel, which puts a link in the
+menu instead. You can also go straight to the wheel by adding `/CaptainsWheel` to your Jellyfin address. It
+can't play anything there, so you get a link to the winner.
 
-TV apps only spin movies, because the wheel and the movie play as one video there. They do not follow
-what you choose on the page, only the parental controls. A new spin is ready after you have watched the
-last one. TV apps may call the movie "The wheel's pick" so the answer isn't given away.
-
-An administrator can turn the tile off for the whole server under Dashboard > Captain's Wheel; a menu
-link to the wheel is shown instead. The wheel is always at your Jellyfin address followed by
-`/CaptainsWheel`. Opened there, outside of Jellyfin, it has a link to the winner instead of a Play button.
-
-The server makes the TV videos ahead of time with Jellyfin's own ffmpeg, using about 20 MB
-of disk per account.
+The server makes the TV videos ahead of time with Jellyfin's own ffmpeg. They take about 20 MB per account.
 
 ## Parental controls
 
-Administrators find them under **Dashboard > Captain's Wheel**. Choose everyone or one account, untick
-genres and ratings, and save. Other accounts neither see the controls nor can change them.
+They're under **Dashboard > Captain's Wheel**. Choose everyone or one account, untick genres and ratings, and
+save. Only admins can see or change them.
 
-Good to know:
-
-- A movie or TV show goes if *any* of its genres is unticked.
-- It relies on the genres and ratings in Jellyfin. To be strict, also untick "No genre
-  listed" and "No rating listed".
-- Genres that turn up later start out ticked.
-- Don't leave an administrator signed in on a device that a child uses.
-- **It changes the wheel, not Jellyfin.** The child can still find and play it in
-  Jellyfin. The settings under Dashboard > Users > Parental Control do stop that, and the
-  wheel follows them too.
+- A movie or TV show is off the wheel if *any* of its genres is unticked.
+- The genres and ratings are the ones in Jellyfin. If you want to be strict, untick "No genre listed" and
+  "No rating listed" as well.
+- New genres start out ticked.
+- Don't leave an admin signed in on a device your kids use.
+- **This only changes the wheel, not Jellyfin.** Kids can still find and play the movie in Jellyfin itself. To
+  stop that, use Dashboard > Users > Parental Control. The wheel follows those settings too.
 
 ## Security
 
-- Titles and controls need a valid Jellyfin sign-in. The page itself is public but
-  holds nothing private.
-- All rules are applied on the server. The choice of genres and libraries on the wheel can only narrow down
-  what is left. Movies and shows outside an account's libraries, over its
-  Jellyfin rating limit, or off its wheel are never sent to it.
-- The settings use the same check as Jellyfin's own Dashboard: the server refuses anyone who is not
-  an administrator.
-- The page has a strict content security policy, never treats movie text as HTML, and
-  can only be framed by Jellyfin itself. The plugin has no third-party code and contacts no other server.
-- Like any Jellyfin plugin, it runs with all of Jellyfin's own access. Install only copies
-  you trust.
-- If the settings file is damaged, the wheel stops working rather than showing everything.
+- You have to be signed in to Jellyfin to see any titles or settings. The page itself is public, but there's
+  nothing private in it.
+- All rules are applied on the server. Anything outside an account's libraries, over its rating limit or off
+  its wheel is never sent to it, whatever people choose on the page.
+- The settings use the same check as Jellyfin's Dashboard, so the server refuses anyone who isn't an admin.
+- The page has a strict content security policy, never treats text from your library as HTML, and can only be
+  framed by Jellyfin itself. The plugin has no third-party code and doesn't contact any other server.
+- Like every Jellyfin plugin, it runs with all of Jellyfin's own access. Only install copies you trust.
+- If the settings file is damaged, the wheel stops working instead of showing everything.
 
 ## Development
 
-[CONTRIBUTING.md](CONTRIBUTING.md) explains how to build and test the plugin, and
-[docs/architecture.md](docs/architecture.md) how it works. Changes are listed in
-[CHANGELOG.md](CHANGELOG.md).
+How to build and test it is in [CONTRIBUTING.md](CONTRIBUTING.md), and how it works in
+[docs/architecture.md](docs/architecture.md). The [changelog](CHANGELOG.md) has what's new.
 
 ## License
 

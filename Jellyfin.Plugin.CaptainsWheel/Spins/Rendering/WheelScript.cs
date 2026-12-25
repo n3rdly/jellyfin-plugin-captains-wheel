@@ -6,16 +6,11 @@ using static Jellyfin.Plugin.CaptainsWheel.Spins.Rendering.WheelDesign;
 
 namespace Jellyfin.Plugin.CaptainsWheel.Spins.Rendering;
 
-/// <summary>
-/// Creates the subtitle script that draws everything on top of the slices: the titles, the pegs, the
-/// rim, the pointer and the result. Jellyfin's ffmpeg can render such scripts, so the plugin needs
-/// no graphics library of its own.
-/// </summary>
-/// <remarks>
-/// The format is Advanced SubStation Alpha. Its commands are in braces: \an is the alignment, \pos
-/// the position, \frz the angle, \fs the font size, \1c the fill color, \3c the outline color, and
-/// \p starts a drawing.
-/// </remarks>
+// Everything on top of the slices: titles, pegs, rim, pointer and result, as a subtitle script. Jellyfin's
+// ffmpeg can render those, so the plugin needs no graphics library.
+//
+// The format is Advanced SubStation Alpha. Commands are in braces: \an is the alignment, \pos the position,
+// \frz the angle, \fs the font size, \1c the fill color, \3c the outline color, and \p starts a drawing.
 internal sealed class WheelScript
 {
     // Higher layers are on top.
@@ -51,14 +46,6 @@ internal sealed class WheelScript
         _stop = stop;
     }
 
-    /// <summary>
-    /// Creates the script for a video.
-    /// </summary>
-    /// <param name="winner">The movie the wheel lands on.</param>
-    /// <param name="titles">The titles on the slices, starting with slice 0.</param>
-    /// <param name="stop">The position at which the wheel stops.</param>
-    /// <param name="hasPoster">Whether to leave room for the winner's poster.</param>
-    /// <returns>The script.</returns>
     public static string Create(WheelTitle winner, IReadOnlyList<string> titles, double stop, bool hasPoster)
     {
         ArgumentOutOfRangeException.ThrowIfZero(titles.Count);

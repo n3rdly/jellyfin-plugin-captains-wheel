@@ -9,12 +9,7 @@ const NOUNS = {
 // With more names than this, only their number is shown.
 const MAX_LISTED_NAMES = 3;
 
-/**
- * Describes how much is on the wheel, for example "12 unwatched TV shows on the wheel".
- * @param {number} count
- * @param {object} filter
- * @param {boolean} [isNarrowed] Whether the chosen genres and libraries keep titles off the wheel.
- */
+// "12 unwatched TV shows on the wheel". It's narrowed if genres or libraries keep titles off the wheel.
 export function describeCount(count, { kind, isUnwatchedOnly }, isNarrowed = false) {
     const [singular, plural] = NOUNS[kind];
     if (count === 0) {
@@ -26,7 +21,7 @@ export function describeCount(count, { kind, isUnwatchedOnly }, isNarrowed = fal
     return `${count.toLocaleString()} ${isUnwatchedOnly ? 'unwatched ' : ''}${count === 1 ? singular : plural} on the wheel`;
 }
 
-/** Describes the chosen genres and libraries, for example "Only Comedy or Drama in Kids". */
+// "Only Comedy or Drama in Kids"
 export function describeSelection({ genres, libraries }, canChooseLibrary) {
     if (!genres.length && !libraries.length) return canChooseLibrary ? 'Choose genres and libraries' : 'Choose genres';
 
@@ -45,7 +40,7 @@ function describeNames(names, noun) {
     return names.length > 1 ? `${names.slice(0, -1).join(', ')} or ${names.at(-1)}` : names[0];
 }
 
-/** Describes a title, for example "1988, 2 h 4 min, R, Animation" or "2005, 9 seasons, TV-14, Comedy". */
+// "1988, 2 h 4 min, R, Animation" or "2005, 9 seasons, TV-14, Comedy"
 export function describeFacts({ year, minutes, rating, genres, episodes }) {
     const length = episodes ? describeSeasons(episodes.seasonCount) : minutes && describeDuration(minutes);
     return [year, length, rating, ...(genres ?? [])].filter(Boolean).join(', ');
@@ -60,7 +55,6 @@ function describeSeasons(count) {
     return count === 1 ? '1 season' : `${count} seasons`;
 }
 
-/** Gets the links to the pages of a movie, or of the episodes that a series can be started with. */
 export function getPageLinks({ id, episodes }) {
     if (!episodes) return [{ id, label: 'Go to this movie' }];
 
@@ -69,10 +63,7 @@ export function getPageLinks({ id, episodes }) {
     return choices.map(episode => ({ id: episode.id, label: `Go to ${describeEpisode(episode)}` }));
 }
 
-/**
- * Gets the links to show for a title where it cannot be played right away. For a series they lead to an episode: the one to continue with if
- * the account has started it, and the first one.
- */
+// For pages that can't play anything. A series gets the episode to continue with, and the first one.
 export function getLinks(title) {
     if (!title.episodes) return getPageLinks(title);
 
@@ -88,7 +79,7 @@ export function getLinks(title) {
     return links;
 }
 
-/** Describes an episode, for example "S2 E3". */
+// "S2 E3"
 export function describeEpisode({ season, number, name }) {
     return season && number ? `S${season} E${number}` : name || 'an episode without a number';
 }

@@ -4,15 +4,9 @@ using static Jellyfin.Plugin.CaptainsWheel.Spins.Rendering.WheelDesign;
 
 namespace Jellyfin.Plugin.CaptainsWheel.Spins.Rendering;
 
-/// <summary>
-/// Draws the colored slices of the turning wheel as raw video frames.
-/// </summary>
-/// <remarks>
-/// This touches every pixel of every frame, so it is written for speed: the angle of each pixel is
-/// computed once, and turning the wheel only adds an offset before looking up the color in a table.
-/// Frames are in YUV 4:2:0 format, which is the luma of every pixel followed by two chroma planes of
-/// half the width and height.
-/// </remarks>
+// Draws the colored slices as raw YUV 4:2:0 frames. This touches every pixel of every frame, so it has to
+// be fast: the angle of each pixel is computed once, and turning the wheel only adds an offset before the
+// color is looked up in a table.
 internal static class SliceFrames
 {
     private const int Pixels = Width * Height;
@@ -37,13 +31,6 @@ internal static class SliceFrames
         Red
     }
 
-    /// <summary>
-    /// Writes the frames in which the wheel moves.
-    /// </summary>
-    /// <param name="output">The stream to write to.</param>
-    /// <param name="stop">The position at which the wheel stops.</param>
-    /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>A task representing the writing.</returns>
     public static async Task WriteAsync(Stream output, double stop, CancellationToken cancellationToken)
     {
         var lumaColors = CreateColorTable(Channel.Luma);

@@ -1,28 +1,17 @@
 namespace Jellyfin.Plugin.CaptainsWheel.HomeScreen;
 
-/// <summary>
-/// The kinds of Jellyfin client, by how the wheel has to be presented in them.
-/// </summary>
 internal enum ClientKind
 {
-    /// <summary>
-    /// An unknown client, such as a music player. It does not get the wheel.
-    /// </summary>
+    // Music players and the like. They don't get the wheel.
     Unknown,
 
-    /// <summary>
-    /// A client that plays the parts of a multi-part movie one after the other: the web client,
-    /// the phone and desktop apps that wrap it, and Android TV.
-    /// </summary>
+    // The web client, the phone and desktop apps that wrap it, and Android TV. They play the parts of a
+    // multi-part movie one after the other.
     MultiPart,
 
-    /// <summary>
-    /// The Roku app, which needs a playlist instead of a multi-part movie.
-    /// </summary>
+    // Needs a playlist instead of a multi-part movie.
     Roku,
 
-    /// <summary>
-    /// Swiftfin on Apple TV, which needs a playlist as well.
-    /// </summary>
+    // Swiftfin on Apple TV. Needs a playlist as well.
     AppleTv
 }

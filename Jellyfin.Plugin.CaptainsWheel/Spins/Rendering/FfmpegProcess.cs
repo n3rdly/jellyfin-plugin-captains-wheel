@@ -3,25 +3,12 @@ using System.Diagnostics;
 
 namespace Jellyfin.Plugin.CaptainsWheel.Spins.Rendering;
 
-/// <summary>
-/// Runs ffmpeg.
-/// </summary>
 internal static class FfmpegProcess
 {
     private const int MaxErrorLength = 600;
     private static readonly TimeSpan _timeout = TimeSpan.FromMinutes(3);
 
-    /// <summary>
-    /// Runs ffmpeg until it exits. The process is killed if this is canceled or takes too long.
-    /// </summary>
-    /// <param name="ffmpegPath">The path of ffmpeg.</param>
-    /// <param name="arguments">The arguments. They are passed on without a shell, so they need no escaping.</param>
-    /// <param name="workingFolder">The folder to run in.</param>
-    /// <param name="writeInputAsync">Writes to the standard input of the process.</param>
-    /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>A task representing the process.</returns>
-    /// <exception cref="FfmpegException">ffmpeg reported an error.</exception>
-    /// <exception cref="TimeoutException">ffmpeg took too long.</exception>
+    // The arguments don't go through a shell, so they need no escaping.
     public static async Task RunAsync(
         string ffmpegPath,
         IEnumerable<string> arguments,

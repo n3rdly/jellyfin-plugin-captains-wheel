@@ -2,20 +2,12 @@ using static Jellyfin.Plugin.CaptainsWheel.Spins.Rendering.SpinMotion;
 
 namespace Jellyfin.Plugin.CaptainsWheel.Spins.Rendering;
 
-/// <summary>
-/// Creates the sound of a spin: a tick for every peg that passes the pointer, and two notes for the
-/// winner.
-/// </summary>
+// A tick for every peg that passes the pointer, and two notes for the winner.
 internal static class SpinSound
 {
     private const int SampleRate = 48000;
     private const int BytesPerSample = 2;
 
-    /// <summary>
-    /// Creates the sound.
-    /// </summary>
-    /// <param name="stop">The position at which the wheel stops.</param>
-    /// <returns>The content of a WAV file.</returns>
     public static byte[] CreateWav(double stop)
     {
         var samples = new float[(int)(TotalSeconds * SampleRate)];

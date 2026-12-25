@@ -1,6 +1,6 @@
 # Architecture
 
-## Three ways to the wheel
+## Where the wheel shows up
 
 1. **The page** at `/CaptainsWheel` is the actual wheel.
 2. **Jellyfin's web client,** which the phone and desktop apps wrap, shows a tile on the home screen. A
@@ -40,10 +40,10 @@ client, as long as it has the same attributes as the ones on its tiles. So `play
 `home.js`, which opens the page of the movie or episode and clicks such a button. If a future version of
 Jellyfin changes that, people still end up on the right page.
 
-Jellyfin's API to control players remotely is no alternative. It needs a WebSocket connection, which some
+Jellyfin also has an API to control players remotely, but that needs a WebSocket connection, which some
 reverse proxies block, and it could start the movie in another tab.
 
-## The life of a spin on a TV
+## Spins on a TV
 
 1. `PrepareSpinsTask` runs at startup and every hour. `SpinProducer` renders a video for each account,
    and another one in reserve.
@@ -64,7 +64,7 @@ other titles go past in the video. See `SpinPolicy`.
 | Whether tiles are on, and the created playlists | `TileStateStore` | The tile is not shown |
 | Videos and what is in them | `SpinStore` | New videos are made |
 
-Keep the names of these files. With new ones, everybody would lose their settings.
+Don't rename these files, or everybody loses their settings.
 
-The settings are deliberately not in Jellyfin's own plugin configuration. That starts over with the
-defaults if its file is damaged, which would lift all parental controls.
+The settings aren't in Jellyfin's own plugin configuration because that goes back to the defaults if its file
+is damaged, which would lift all parental controls.

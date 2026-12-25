@@ -25,7 +25,6 @@ async function getServerId() {
     return serverId;
 }
 
-/** Gets the token that Jellyfin's web client has stored for this server, or null. */
 async function getJellyfinToken() {
     const id = await getServerId();
     const credentials = readStorage(JELLYFIN_CREDENTIALS_KEY);
@@ -73,13 +72,7 @@ function send(path, token, method, body) {
     });
 }
 
-/**
- * Sends a request as the signed-in account.
- * @param {string} path The path, relative to the server's base URL.
- * @param {string} [method] The HTTP method.
- * @param {object} [body] The body, which is sent as JSON.
- * @returns {Promise<Response>} The response. Its status is 401 if nobody is signed in.
- */
+// The path is relative to the server's base URL. The status is 401 if nobody is signed in.
 export async function sendRequest(path, method = 'GET', body = undefined) {
     const jellyfinToken = await getJellyfinToken();
     if (jellyfinToken) {
@@ -89,12 +82,7 @@ export async function sendRequest(path, method = 'GET', body = undefined) {
     return ownToken ? send(path, ownToken, method, body) : new Response(null, { status: 401 });
 }
 
-/**
- * Signs in on this page.
- * @param {string} username
- * @param {string} password
- * @returns {Promise<string|null>} An error message, or null on success.
- */
+// Returns an error message, or null if it worked.
 export async function signIn(username, password) {
     let response;
     try {
@@ -112,7 +100,6 @@ export async function signIn(username, password) {
     return null;
 }
 
-/** Ends the sign-in that was made on this page. */
 export async function signOut() {
     if (ownToken) {
         try {
@@ -126,7 +113,7 @@ export async function signOut() {
     writeStorage(OWN_TOKEN_KEY, null);
 }
 
-/** Whether the sign-in was made on this page. Others can only be ended in Jellyfin. */
+// Other sign-ins can only be ended in Jellyfin.
 export async function hasOwnSignIn() {
     return !!ownToken && !(await getJellyfinToken());
 }

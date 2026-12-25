@@ -101,10 +101,7 @@ function handleLoadError(err) {
     setTimeout(load, RETRY_DELAY);
 }
 
-/**
- * Gets the current list of titles, so that changed parental controls take effect on pages that were
- * already open.
- */
+// Makes changed parental controls take effect on pages that were already open.
 async function refreshTitles() {
     const response = await sendRequest('CaptainsWheel/Titles');
     if (!response.ok) throw new RequestError(response);
@@ -122,7 +119,6 @@ async function refreshTitles() {
     updateWheel();
 }
 
-/** Puts the titles that match the filter on the wheel. */
 function updateWheel() {
     const { filter } = filterForm;
     titles = filterTitles(allTitles, filter);
@@ -188,11 +184,9 @@ function handleSpinError(err) {
     byId('status').textContent = "Can't reach the wheel. Check your connection and spin again.";
 }
 
-/**
- * Picks the winner before the wheel moves. The server confirms that the title is still allowed, which
- * may have changed since the list was loaded, and that a series has an episode to play.
- * @returns The title and its index, or null if there is nothing left on the wheel.
- */
+// The winner is picked before the wheel moves. The server confirms that it's still allowed, which may have
+// changed since the list was loaded, and that a series has an episode to play. Returns null if nothing is
+// left on the wheel.
 async function pickWinner() {
     for (let attempt = 0; attempt < MAX_PICK_ATTEMPTS; attempt++) {
         await refreshTitles();
@@ -232,7 +226,7 @@ async function showResult(title) {
     byId('result-title').focus({ preventScroll: true }); // makes screen readers announce the winner
 }
 
-/** Creates what people can do with the winner. Without the web client, nothing can be played here. */
+// Without the web client, nothing can be played here.
 function createActions(title) {
     if (!jellyfinWindow) return getLinks(title).map(createLink);
 
@@ -256,7 +250,6 @@ function createPlayButton(option) {
     return button;
 }
 
-/** Creates a link to an item in Jellyfin. */
 function createLink({ id, label }) {
     const link = document.createElement('a');
     link.href = 'web/#/details?id=' + id;
