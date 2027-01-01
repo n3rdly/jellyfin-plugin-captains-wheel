@@ -90,6 +90,31 @@ test('titles end before their slice is too narrow for them', () => {
     }
 });
 
+// Only a part of a large wheel is in view. Without the slices that end above and below the canvas, its left
+// corners would be empty, and the wheel would look like a fan.
+test('slices fill the whole canvas up to the rim', () => {
+    for (const [titleCount, width, height] of [[12, 800, 600], [200, 800, 600], [300, 1100, 950], [1000, 1100, 950], [1000, 390, 340], [1000, 400, 900]]) {
+        const arcs = [];
+        new Wheel(createCanvas(width, height, {
+            measureText: () => ({ width: 10 }),
+            arc: (x, y, radius, start, end, isInner = false) => arcs.push({ x, y, radius, start, end, isInner })
+        })).setTitles(Array.from({ length: titleCount }, () => ({ name: 'Movie' })));
+
+        const [{ x, y, radius }, { radius: innerRadius }] = arcs;
+        const slices = arcs.filter((arc, index) => arcs[index + 1]?.isInner);
+        for (let left = 0; left <= width; left += 10) {
+            for (const top of [0, height / 4, height / 2, height]) {
+                const distance = Math.hypot(left - x, top - y);
+                if (distance > radius || distance < innerRadius) continue;
+
+                const angle = Math.atan2(top - y, left - x);
+                const isFilled = slices.some(({ start, end }) => [angle, angle + 2 * Math.PI].some(a => a >= start - 1e-6 && a <= end + 1e-6));
+                assert.ok(isFilled, `${titleCount} titles on ${width}x${height}: nothing at ${left}, ${top}`);
+            }
+        }
+    }
+});
+
 test('an empty wheel can be drawn', () => {
     assert.equal(createWheel(0).currentTitle, undefined);
 });

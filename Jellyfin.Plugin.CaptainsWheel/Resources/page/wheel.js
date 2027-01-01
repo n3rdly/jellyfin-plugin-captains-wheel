@@ -177,7 +177,9 @@ export class Wheel {
         const isWhole = this.#sliceAngle * count <= FULL_TURN + 1e-6; // tolerates rounding errors
         if (isWhole) return { isWhole, first: 0, last: count - 1, innerRadius: this.#radius * HUB_RATIO };
 
-        const reach = Math.asin(Math.min(1, (this.#height / 2 + 40) / this.#radius)) / this.#sliceAngle + 1;
+        // Up to the left corners of the canvas. Slices that end above or below it are still visible there.
+        // The center of such a large wheel is always left of the canvas.
+        const reach = Math.atan2(this.#height / 2, -this.#centerX) / this.#sliceAngle + 1;
         return {
             isWhole,
             first: Math.floor(this.#position - reach),
