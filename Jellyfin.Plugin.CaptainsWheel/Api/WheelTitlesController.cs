@@ -73,9 +73,7 @@ public class WheelTitlesController : WheelControllerBase
             return Forbid();
         }
 
-        var id = titleId.ToString("N");
-        var title = _wheelLibrary.GetWheel(user).FirstOrDefault(title => string.Equals(title.Id, id, StringComparison.Ordinal));
-        if (title is null)
+        if (_wheelLibrary.GetWheelTitle(user, titleId) is not { } title)
         {
             return NotFound();
         }

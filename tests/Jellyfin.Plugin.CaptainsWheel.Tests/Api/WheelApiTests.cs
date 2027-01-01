@@ -1,9 +1,14 @@
 using System.Net;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using Jellyfin.Data;
 using Jellyfin.Database.Implementations.Entities;
+using Jellyfin.Database.Implementations.Enums;
+using MediaBrowser.Controller.Entities;
+using MediaBrowser.Controller.Entities.Movies;
+using Moq;
 using Xunit;
-using Times = Moq.Times;
+using Match = System.Text.RegularExpressions.Match;
 
 namespace Jellyfin.Plugin.CaptainsWheel.Tests.Api;
 
@@ -143,6 +148,51 @@ public sealed class WheelApiTests : IAsyncLifetime
             .Select(name => name.GetString())));
         Assert.Equal(["Comedy Movies", "Drama Movies Favorites"], titles);
         _server.Jellyfin.RootFolder.Verify(folder => folder.GetChildren(Child, true, null), Times.Once); // only the ones the account can open
+    }
+
+    // The page waits for this before the wheel turns, so it must not take longer with a large library.
+    [Fact]
+    public async Task Title_DoesNotReadTheWholeLibrary()
+    {
+        await GetJsonAsync($"/CaptainsWheel/Titles/{TestTitles.Id(1)}", Child);
+
+        _server.Jellyfin.LibraryManager.Verify(manager => manager.GetItemList(It.IsAny<InternalItemsQuery>()), Times.Never);
+    }
+
+    // What Jellyfin itself hides from an account: here by a tag, and by whatever else it checks, such as
+    // the access to libraries.
+    [Fact]
+    public async Task Title_ThatJellyfinHidesFromTheAccount_IsNotServed()
+    {
+        _server.Jellyfin.LibraryManager.Object.GetItemById(TestTitles.Id(1))!.Tags = ["scary"];
+        Child.SetPreference(PreferenceKind.BlockedTags, ["scary"]);
+        var hidden = new Mock<Movie> { CallBase = true };
+        hidden.Setup(movie => movie.GetClientTypeName()).Returns(nameof(Movie));
+        hidden.Setup(movie => movie.IsVisibleStandalone(Child)).Returns(false);
+        hidden.Setup(movie => movie.IsVisibleStandalone(Administrator)).Returns(true);
+        hidden.Object.Name = "Hidden";
+        _server.Jellyfin.LibraryManager.Setup(manager => manager.GetItemById(TestTitles.Id(6))).Returns(hidden.Object);
+
+        foreach (var number in (int[])[1, 6])
+        {
+            var path = $"/CaptainsWheel/Titles/{TestTitles.Id(number)}";
+            await ExpectAsync(HttpStatusCode.NotFound, HttpMethod.Get, path, null, Child);
+            await ExpectAsync(HttpStatusCode.OK, HttpMethod.Get, path, null, Administrator);
+        }
+    }
+
+    // Ids of anything else in Jellyfin, and of items that it only knows from metadata
+    [Fact]
+    public async Task Title_ThatCannotBeOnTheWheel_IsNotServed()
+    {
+        _server.Jellyfin.AddSeries(TestTitles.Series(4), TestTitles.Episode(40, 1, 1));
+        _server.Jellyfin.LibraryManager.Object.GetItemById(TestTitles.Id(1))!.IsVirtualItem = true;
+        _server.Jellyfin.LibraryManager.Object.GetItemById(TestTitles.Id(2))!.Name = " ";
+
+        foreach (var number in (int[])[1, 2, 40, 99])
+        {
+            await ExpectAsync(HttpStatusCode.NotFound, HttpMethod.Get, $"/CaptainsWheel/Titles/{TestTitles.Id(number)}", null, Child);
+        }
     }
 
     [Theory]

@@ -13,6 +13,10 @@ const SPIN_DURATION = 7000;
 const RETRY_DELAY = 10000;
 const MAX_PICK_ATTEMPTS = 5;
 
+// Loading the titles can take seconds with a large library, and the wheel doesn't move until it's done. So
+// spinning only does that if they are older than this. The server checks the winner every time anyway.
+const MAX_TITLES_AGE = 5 * 60 * 1000;
+
 // The result is shown without its poster if that takes longer than this to load.
 const MAX_POSTER_DELAY = 1200;
 
@@ -30,6 +34,7 @@ const filterForm = new FilterForm(byId('filter'), parseFilter(readStorage(FILTER
 let allTitles = []; // everything the account may see, in random order
 let titles = []; // the ones on the wheel
 let loadedJson = null; // compared with the next response, to keep the wheel as it is if nothing changed
+let loadedAt = -Infinity; // when the titles were last known to be current
 let isSpinning = false;
 let shownTitleId = null;
 
@@ -103,10 +108,18 @@ function handleLoadError(err) {
 
 // Makes changed parental controls take effect on pages that were already open.
 async function refreshTitles() {
+    showTitles(await fetchTitles());
+}
+
+async function fetchTitles() {
     const response = await sendRequest('CaptainsWheel/Titles');
     if (!response.ok) throw new RequestError(response);
 
-    const json = await response.text();
+    return response.text();
+}
+
+function showTitles(json) {
+    loadedAt = Date.now();
     if (json === loadedJson) return;
 
     allTitles = shuffle(JSON.parse(json));
@@ -133,9 +146,14 @@ function updateWheel() {
 async function refreshIfIdle() {
     if (isSpinning || loadedJson === null) return;
     try {
-        await refreshTitles();
+        const json = await fetchTitles();
+        if (!isSpinning) {
+            showTitles(json);
+        } else if (json !== loadedJson) {
+            loadedAt = -Infinity; // the wheel must not change while it turns, so the next spin does this
+        }
     } catch (err) {
-        // Not shown to the user, because spinning refreshes the titles as well and reports errors.
+        // Not shown to the user, because spinning sends a request as well and reports errors.
         console.warn('[CaptainsWheel] failed to refresh the titles', err);
     }
 }
@@ -189,7 +207,9 @@ function handleSpinError(err) {
 // left on the wheel.
 async function pickWinner() {
     for (let attempt = 0; attempt < MAX_PICK_ATTEMPTS; attempt++) {
-        await refreshTitles();
+        if (Date.now() - loadedAt > MAX_TITLES_AGE) {
+            await refreshTitles();
+        }
         if (!titles.length) return null;
 
         const index = randomBelow(titles.length);
@@ -198,6 +218,8 @@ async function pickWinner() {
         if (response.ok) return { index, title: await response.json() };
         if (response.status !== 404) throw new RequestError(response);
 
+        // Other titles may have changed as well.
+        loadedAt = -Infinity;
         allTitles = allTitles.filter(title => title.id !== id);
         updateWheel();
     }

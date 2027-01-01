@@ -41,6 +41,27 @@ public sealed class WheelLibrary
     public IReadOnlyList<WheelTitle> GetWheel(User user) => ApplyControls(user, GetTitles(user));
 
     /// <summary>
+    /// Gets a single title, if it is on an account's wheel. Unlike <see cref="GetWheel"/>, this does
+    /// not read the whole library.
+    /// </summary>
+    /// <param name="user">The account.</param>
+    /// <param name="titleId">The id of the movie or series.</param>
+    /// <returns>The title, or <c>null</c> if it is not on the wheel.</returns>
+    public WheelTitle? GetWheelTitle(User user, Guid titleId)
+    {
+        // Not a query for the id, because Jellyfin doesn't check the access to libraries for those.
+        if (_libraryManager.GetItemById(titleId) is not { IsVirtualItem: false } item
+            || item.GetBaseItemKind() is not (BaseItemKind.Movie or BaseItemKind.Series)
+            || string.IsNullOrWhiteSpace(item.Name)
+            || !item.IsVisibleStandalone(user))
+        {
+            return null;
+        }
+
+        return ApplyControls(user, [ToWheelTitle(item)]).FirstOrDefault();
+    }
+
+    /// <summary>
     /// Gets only the movies on an account's wheel. TV apps use these, because their wheel is a
     /// video that plays right before the movie.
     /// </summary>
@@ -137,7 +158,7 @@ public sealed class WheelLibrary
     }
 
     // This is the only place that applies the parental controls. Anything that shows, picks or plays
-    // a title has to get it from GetWheel or GetMovieWheel.
+    // a title has to get it from GetWheel, GetWheelTitle or GetMovieWheel.
     private List<WheelTitle> ApplyControls(User user, IReadOnlyList<WheelTitle> titles)
     {
         var everyone = _controlStore.Everyone;
