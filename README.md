@@ -83,7 +83,8 @@ Dashboard. If you want the parental controls gone too, delete
 The wheel only has movies and shows that your account can watch, and you can narrow it down on the page.
 "Unwatched only" leaves out what you've already seen. "Choose genres and libraries" keeps only the ones you
 pick, so Comedy and Family gets you everything that's a comedy, a family title or both. The number next to
-each one is how many titles it has. Your choices are saved on the device you're using.
+each one is how many titles it has. Pick a genre a second time to leave it out: Comedy without Horror skips
+horror comedies too. Your choices are saved on the device you're using.
 
 Hit Play to start whatever the wheel lands on. If you haven't finished it, it picks up where you left off. For
 a show you've already started, you can carry on with the next episode or go back to the first one.

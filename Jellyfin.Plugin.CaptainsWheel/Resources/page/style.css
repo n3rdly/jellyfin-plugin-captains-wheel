@@ -349,6 +349,10 @@ main {
     color: var(--dim);
 }
 
+#genres-hint {
+    margin-bottom: 0.6rem;
+}
+
 #filter .options {
     display: flex;
     flex-wrap: wrap;
@@ -375,6 +379,12 @@ main {
 #filter .options .count {
     color: var(--dim);
     font-variant-numeric: tabular-nums;
+}
+
+#filter .options .excluded > span {
+    color: var(--dim);
+    border-style: dashed;
+    text-decoration: line-through 2px var(--mustard);
 }
 
 #filter .options input:checked + span {

@@ -1,4 +1,4 @@
-import { filterTitles, parseFilter } from './filter.js';
+import { filterTitles, NO_CHOICES, parseFilter } from './filter.js';
 import { FilterForm } from './filterform.js';
 import { getPlayOptions, requestPlayback } from './play.js';
 import { randomBelow, shuffle } from './random.js';
@@ -122,7 +122,7 @@ async function refreshTitles() {
 function updateWheel() {
     const { filter } = filterForm;
     titles = filterTitles(allTitles, filter);
-    const isNarrowed = titles.length < filterTitles(allTitles, { ...filter, genres: [], libraries: [] }).length;
+    const isNarrowed = titles.length < filterTitles(allTitles, { ...filter, ...NO_CHOICES }).length;
     filterForm.showOptions(allTitles);
     byId('title').textContent = PAGE_TITLE;
     byId('subtitle').textContent = describeCount(titles.length, filter, isNarrowed);

@@ -1,4 +1,4 @@
-import { getOptions, GROUPS, selectOption } from './filter.js';
+import { cycleGenre, getOptions, GROUPS, NO_CHOICES, selectOption } from './filter.js';
 import { describeSelection } from './text.js';
 
 export class FilterForm {
@@ -26,10 +26,14 @@ export class FilterForm {
         this.#showGroup('genres', genres);
         this.#showGroup('libraries', libraries);
 
-        const getSelected = options => options.filter(({ isSelected }) => isSelected).map(({ name }) => name);
-        const selected = { genres: getSelected(genres), libraries: getSelected(libraries) };
-        this.#find('summary').textContent = describeSelection(selected, libraries.length > 1);
-        this.#find('#clear').hidden = !selected.genres.length && !selected.libraries.length;
+        const getNames = (options, state) => options.filter(option => option[state]).map(({ name }) => name);
+        const choices = {
+            genres: getNames(genres, 'isSelected'),
+            excludedGenres: getNames(genres, 'isExcluded'),
+            libraries: getNames(libraries, 'isSelected')
+        };
+        this.#find('summary').textContent = describeSelection(choices, libraries.length > 1);
+        this.#find('#clear').hidden = Object.values(choices).every(names => !names.length);
         this.#find('details').hidden = GROUPS.every(group => this.#find('#' + group).hidden);
     }
 
@@ -41,20 +45,20 @@ export class FilterForm {
     #listen(change) {
         this.#find('#kinds').addEventListener('change', ({ target }) => change({ kind: target.value }));
         this.#find('#unwatched').addEventListener('change', ({ target }) => change({ isUnwatchedOnly: target.checked }));
-        for (const group of GROUPS) {
-            this.#find('#' + group).addEventListener('change', ({ target }) => {
-                change(selectOption(this.#filter, group, target.value, target.checked));
-            });
-        }
+        // A checkbox has only two states. The filter knows the third, and showOptions corrects the checkbox.
+        this.#find('#genres').addEventListener('change', ({ target }) => change(cycleGenre(this.#filter, target.value)));
+        this.#find('#libraries').addEventListener('change', ({ target }) => {
+            change(selectOption(this.#filter, 'libraries', target.value, target.checked));
+        });
         this.#find('#clear').addEventListener('click', () => {
             this.#find('summary').focus(); // the button is about to disappear
-            change({ genres: [], libraries: [] });
+            change(NO_CHOICES);
         });
     }
 
     #showGroup(group, options) {
         const element = this.#find('#' + group);
-        element.hidden = options.length < 2 && !options.some(({ isSelected }) => isSelected); // nothing to choose
+        element.hidden = options.length < 2 && !options.some(({ isSelected, isExcluded }) => isSelected || isExcluded); // nothing to choose
 
         // Replacing the options takes the keyboard focus away, so this only does it if they are different.
         const list = element.querySelector('.options');
@@ -63,9 +67,16 @@ export class FilterForm {
             list.replaceChildren(...options.map(({ name }) => createOption(name)));
         }
 
-        options.forEach(({ count, isSelected }, index) => {
+        options.forEach(({ name, count, isSelected, isExcluded }, index) => {
             const option = list.children[index];
-            option.querySelector('input').checked = isSelected;
+            const input = option.querySelector('input');
+            input.checked = isSelected;
+            option.classList.toggle('excluded', isExcluded);
+            if (isExcluded) {
+                input.setAttribute('aria-label', `${name}, left out`); // otherwise it would only be "not checked"
+            } else {
+                input.removeAttribute('aria-label');
+            }
             option.querySelector('.count').textContent = count.toLocaleString();
         });
     }

@@ -35,13 +35,16 @@ test('describeCount explains when the chosen genres and libraries leave nothing'
 });
 
 test('describeSelection names what was chosen, unless it is a lot', () => {
-    const describe = (genres, libraries) => describeSelection({ genres, libraries }, true);
+    const describe = (genres, libraries, excludedGenres = []) => describeSelection({ genres, excludedGenres, libraries }, true);
     assert.equal(describe([], []), 'Choose genres and libraries');
-    assert.equal(describeSelection({ genres: [], libraries: [] }, false), 'Choose genres');
+    assert.equal(describeSelection({ genres: [], excludedGenres: [], libraries: [] }, false), 'Choose genres');
     assert.equal(describe(['Comedy'], []), 'Only Comedy');
     assert.equal(describe([], ['Kids']), 'Only in Kids');
     assert.equal(describe(['Comedy', 'Crime', 'Drama'], ['4K', 'Kids']), 'Only Comedy, Crime or Drama in 4K or Kids');
     assert.equal(describe(['Action', 'Comedy', 'Crime', 'Drama'], []), 'Only 4 genres');
+    assert.equal(describe([], [], ['Horror']), 'Without Horror');
+    assert.equal(describe(['Comedy'], ['Kids'], ['Horror', 'Crime']), 'Only Comedy in Kids, without Horror or Crime');
+    assert.equal(describe([], ['Kids'], ['Action', 'Crime', 'Drama', 'Horror']), 'Only in Kids, without 4 genres');
 });
 
 // Next to the buttons that play something, for people who want to look at its page first.

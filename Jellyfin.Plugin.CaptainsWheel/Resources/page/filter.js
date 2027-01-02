@@ -10,22 +10,31 @@ export const Kind = {
 
 export const GROUPS = ['genres', 'libraries'];
 
-const DEFAULT_FILTER = { kind: Kind.Movie, isUnwatchedOnly: false, genres: [], libraries: [] };
+export const NO_CHOICES = { genres: [], excludedGenres: [], libraries: [] };
 
-// Of the chosen genres a title needs only one, and the same goes for libraries.
+const DEFAULT_FILTER = { kind: Kind.Movie, isUnwatchedOnly: false, ...NO_CHOICES };
+
+// Of the chosen genres a title needs only one, and the same goes for libraries. A single excluded genre
+// is enough to leave it out.
 export function filterTitles(titles, filter) {
     const selection = getSelection(titles, filter);
-    return titles.filter(title => matchesKindAndWatched(title, filter) && GROUPS.every(group => matchesGroup(title, selection, group)));
+    const excluded = getKeys(filter.excludedGenres);
+    return titles.filter(title => matchesKindAndWatched(title, filter)
+        && GROUPS.every(group => matchesGroup(title, selection, group))
+        && !hasExcludedGenre(title, excluded));
 }
 
-// Returns { name, count, isSelected } for each name. The count takes the other choices into account.
+// Returns { name, count, isSelected, isExcluded } for each name. The count takes the other choices into account.
 export function getOptions(titles, filter, group) {
     const selection = getSelection(titles, filter);
+    const excluded = getKeys(filter.excludedGenres);
     const otherGroups = GROUPS.filter(other => other !== group);
     const counts = new Map();
     for (const title of titles) {
         if (!matchesKindAndWatched(title, filter) || !otherGroups.every(other => matchesGroup(title, selection, other))) continue;
         for (const key of getKeys(title[group])) {
+            // An excluded genre counts the titles that only this genre leaves out.
+            if (hasExcludedGenre(title, excluded, group === 'genres' ? key : null)) continue;
             counts.set(key, (counts.get(key) ?? 0) + 1);
         }
     }
@@ -33,7 +42,8 @@ export function getOptions(titles, filter, group) {
     return Array.from(getNames(titles, filter, group), ([key, name]) => ({
         name,
         count: counts.get(key) ?? 0,
-        isSelected: selection[group].has(key)
+        isSelected: selection[group].has(key),
+        isExcluded: group === 'genres' && excluded.has(key)
     })).sort((a, b) => a.name.localeCompare(b.name));
 }
 
@@ -42,13 +52,22 @@ export function selectOption(filter, group, name, isSelected) {
     return { ...filter, [group]: isSelected ? [...others, name] : others };
 }
 
+// Neither, then selected, then excluded
+export function cycleGenre(filter, name) {
+    const has = group => getKeys(filter[group]).has(toKey(name));
+    const isSelected = has('genres');
+    const changed = selectOption(filter, 'genres', name, !isSelected && !has('excludedGenres'));
+    return selectOption(changed, 'excludedGenres', name, isSelected);
+}
+
 export function parseFilter(json) {
     try {
-        const { kind, isUnwatchedOnly, genres, libraries } = JSON.parse(json) ?? {};
+        const { kind, isUnwatchedOnly, genres, excludedGenres, libraries } = JSON.parse(json) ?? {};
         return {
             kind: Object.values(Kind).includes(kind) ? kind : DEFAULT_FILTER.kind,
             isUnwatchedOnly: isUnwatchedOnly === true,
             genres: getStrings(genres),
+            excludedGenres: getStrings(excludedGenres),
             libraries: getStrings(libraries)
         };
     } catch (err) {
@@ -71,6 +90,10 @@ function matchesKindAndWatched(title, filter) {
 
 function matchesGroup(title, selection, group) {
     return !selection[group].size || title[group].some(name => selection[group].has(toKey(name)));
+}
+
+function hasExcludedGenre(title, excluded, ignoredKey = null) {
+    return title.genres.map(toKey).some(key => key !== ignoredKey && excluded.has(key));
 }
 
 // Names that no title has are ignored. Otherwise a library of TV shows would leave no movies on the

@@ -21,9 +21,13 @@ export function describeCount(count, { kind, isUnwatchedOnly }, isNarrowed = fal
     return `${count.toLocaleString()} ${isUnwatchedOnly ? 'unwatched ' : ''}${count === 1 ? singular : plural} on the wheel`;
 }
 
-// "Only Comedy or Drama in Kids"
-export function describeSelection({ genres, libraries }, canChooseLibrary) {
-    if (!genres.length && !libraries.length) return canChooseLibrary ? 'Choose genres and libraries' : 'Choose genres';
+// "Only Comedy or Drama in Kids, without Horror"
+export function describeSelection({ genres, excludedGenres, libraries }, canChooseLibrary) {
+    const excluded = excludedGenres.length ? describeNames(excludedGenres, 'genres') : null;
+    if (!genres.length && !libraries.length) {
+        if (excluded) return `Without ${excluded}`;
+        return canChooseLibrary ? 'Choose genres and libraries' : 'Choose genres';
+    }
 
     const parts = [];
     if (genres.length) {
@@ -32,7 +36,7 @@ export function describeSelection({ genres, libraries }, canChooseLibrary) {
     if (libraries.length) {
         parts.push(`in ${describeNames(libraries, 'libraries')}`);
     }
-    return `Only ${parts.join(' ')}`;
+    return `Only ${parts.join(' ')}${excluded ? `, without ${excluded}` : ''}`;
 }
 
 function describeNames(names, noun) {

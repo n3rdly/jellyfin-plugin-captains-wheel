@@ -24,7 +24,7 @@ beforeEach(() => {
     globalThis.document = window.document;
     element = window.document.querySelector('#filter');
     element.hidden = false; // as the page does once the titles are loaded
-    createForm({ kind: 'Movie', isUnwatchedOnly: false, genres: [], libraries: [] });
+    createForm({ kind: 'Movie', isUnwatchedOnly: false, genres: [], excludedGenres: [], libraries: [] });
 });
 
 afterEach(() => {
@@ -41,12 +41,12 @@ function createForm(filter) {
 }
 
 const getOptions = group => [...element.querySelectorAll(`#${group} label`)]
-    .map(label => `${label.querySelector('input').checked ? '*' : ''}${label.textContent}`);
+    .map(label => `${label.querySelector('input').checked ? '*' : ''}${label.classList.contains('excluded') ? '-' : ''}${label.textContent}`);
 const click = selector => element.querySelector(selector).click();
 const summary = () => element.querySelector('summary').textContent;
 
 test('the form shows the stored filter', () => {
-    createForm({ kind: 'All', isUnwatchedOnly: true, genres: ['Comedy'], libraries: [] });
+    createForm({ kind: 'All', isUnwatchedOnly: true, genres: ['Comedy'], excludedGenres: [], libraries: [] });
 
     assert.equal(element.querySelector('#kinds input:checked').value, 'All');
     assert.ok(element.querySelector('#unwatched').checked);
@@ -59,29 +59,47 @@ test('every control changes only its own part of the filter', () => {
     click('#unwatched');
     click('#genres input[value="Horror"]');
     click('#genres input[value="Comedy"]');
-    click('#genres input[value="Horror"]');
     click('#libraries input[value="Shows"]');
 
-    assert.equal(changes.length, 6);
-    assert.deepEqual(form.filter, { kind: 'All', isUnwatchedOnly: true, genres: ['Comedy'], libraries: ['Shows'] });
+    assert.equal(changes.length, 5);
+    assert.deepEqual(form.filter, { kind: 'All', isUnwatchedOnly: true, genres: ['Horror', 'Comedy'], excludedGenres: [], libraries: ['Shows'] });
     assert.equal(changes.at(-1), form.filter);
-    assert.equal(summary(), 'Only Comedy in Shows');
+    assert.equal(summary(), 'Only Comedy or Horror in Shows');
+});
+
+test('choosing a genre again excludes it, and a third time resets it', () => {
+    const horror = element.querySelector('#genres input[value="Horror"]');
+    const describe = () => [getOptions('genres').at(-1), horror.getAttribute('aria-label'), summary()];
+    horror.click();
+    assert.deepEqual(describe(), ['*Horror 1', null, 'Only Horror']);
+    horror.click();
+    assert.deepEqual(describe(), ['-Horror 1', 'Horror, left out', 'Without Horror']);
+    assert.equal(element.querySelector('#clear').hidden, false);
+    horror.click();
+    assert.deepEqual(describe(), ['Horror 1', null, 'Choose genres and libraries']);
+    assert.equal(element.querySelector('#clear').hidden, true);
+});
+
+test('a single genre stays on the page while it is excluded', () => {
+    createForm({ kind: 'Series', isUnwatchedOnly: false, genres: [], excludedGenres: ['Reality'], libraries: [] });
+    assert.equal(element.querySelector('#genres').hidden, false);
+    assert.deepEqual(getOptions('genres'), ['-Reality 1']);
 });
 
 test('clearing the choices keeps the kind and "unwatched only"', () => {
-    createForm({ kind: 'Movie', isUnwatchedOnly: true, genres: ['Comedy'], libraries: ['4K'] });
+    createForm({ kind: 'Movie', isUnwatchedOnly: true, genres: ['Comedy'], excludedGenres: ['Horror'], libraries: ['4K'] });
     assert.equal(element.querySelector('#clear').hidden, false);
 
     click('#clear');
 
-    assert.deepEqual(form.filter, { kind: 'Movie', isUnwatchedOnly: true, genres: [], libraries: [] });
+    assert.deepEqual(form.filter, { kind: 'Movie', isUnwatchedOnly: true, genres: [], excludedGenres: [], libraries: [] });
     assert.equal(element.querySelector('#clear').hidden, true);
     assert.equal(window.document.activeElement, element.querySelector('summary'));
 });
 
 // They come back with TV shows, but until then nobody could see why they do not apply.
 test('choices that do not fit the kind are kept, but not shown', () => {
-    createForm({ kind: 'Movie', isUnwatchedOnly: false, genres: [], libraries: ['Shows'] });
+    createForm({ kind: 'Movie', isUnwatchedOnly: false, genres: [], excludedGenres: [], libraries: ['Shows'] });
     assert.deepEqual(getOptions('libraries'), ['4K 1', 'Movies 1']);
     assert.equal(summary(), 'Choose genres and libraries');
 
